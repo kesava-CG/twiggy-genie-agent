@@ -113,6 +113,7 @@ Tests use `TEST_DATABASE_URL` from `.env`. That database name must end with `_te
 | `GENIE_MAX_HISTORY_MESSAGES` | Maximum stored messages per conversation. Default `20` |
 | `GENIE_IDEMPOTENCY_TTL_MINUTES` | Minutes before a chat idempotency record expires. Default `30` |
 | `GENIE_MAX_IDEMPOTENCY_RECORDS` | Maximum stored chat idempotency records. Default `1000` |
+| `GENIE_MCP_TIMEOUT_SECONDS` | Seconds before a Genie MCP client request times out. Default `10` |
 
 `.env` is ignored by git. Do not commit it. Do not put a real password or JWT secret in `.env.example`.
 
@@ -201,3 +202,5 @@ Example response:
 Omit `conversation_id` to start a conversation. Send the returned `conversation_id` on later turns. The conversation belongs only to the authenticated token subject. A client cannot choose the owner by sending `user_id`. Another user's conversation id returns 404.
 
 Conversation memory, idempotency records, TTL and history limits live in the API process. Restarting the application clears them. Running more than one worker process does not share this memory, so Genie chat currently requires a single process. Idle conversations expire after `GENIE_CONVERSATION_TTL_MINUTES`. Each conversation keeps at most `GENIE_MAX_HISTORY_MESSAGES` messages. Idempotency records expire after `GENIE_IDEMPOTENCY_TTL_MINUTES` and are capped by `GENIE_MAX_IDEMPOTENCY_RECORDS`.
+
+Genie also has an internal asynchronous MCP client. It connects to the existing `/mcp` endpoint over Streamable HTTP and forwards the signed-in user's JWT. Each user gets a separate client, HTTP transport and session. The client does not accept `user_id`. Chat orchestration is still not connected, and Genie does not place orders.

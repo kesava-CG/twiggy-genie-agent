@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     genie_max_history_messages: int = 20
     genie_idempotency_ttl_minutes: int = 30
     genie_max_idempotency_records: int = 1000
+    genie_mcp_timeout_seconds: float = 10
 
     @field_validator("dataset_dir", mode="before")
     @classmethod
@@ -128,6 +129,13 @@ class Settings(BaseSettings):
     def idempotency_limit_is_positive(cls, value: int) -> int:
         if value < 1:
             raise ValueError("GENIE_MAX_IDEMPOTENCY_RECORDS must be at least 1")
+        return value
+
+    @field_validator("genie_mcp_timeout_seconds")
+    @classmethod
+    def mcp_timeout_is_positive(cls, value: float) -> float:
+        if value <= 0:
+            raise ValueError("GENIE_MCP_TIMEOUT_SECONDS must be greater than 0")
         return value
 
 
