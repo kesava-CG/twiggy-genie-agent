@@ -1,7 +1,13 @@
 import pytest
 from pydantic import ValidationError
 
-from backend.app.config import PROJECT_ROOT, ConfigurationError, Settings, get_settings
+from backend.app.config import (
+    DEFAULT_GEMINI_MODEL,
+    PROJECT_ROOT,
+    ConfigurationError,
+    Settings,
+    get_settings,
+)
 from tests.conftest import TEST_JWT_SECRET
 
 TEST_DATABASE_URL = "postgresql+psycopg://twiggy:test-only-db-password@localhost:5432/twiggy"
@@ -67,3 +73,52 @@ def test_get_settings_error_omits_secret_and_database_url(monkeypatch):
     assert "short-secret" not in message
     assert "postgresql" not in message
     assert "test-only-db-password" not in message
+
+
+def test_settings_default_gemini_model_when_unset(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.gemini_api_key is None
+    assert settings.gemini_model == DEFAULT_GEMINI_MODEL
+    assert settings.gemini_model == "gemini-4-hydrogen"
+
+
+def test_settings_read_gemini_key_and_model_from_environment(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-gemini-api-key-not-for-production")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-helium")
+    settings = Settings(_env_file=None)
+    assert settings.gemini_api_key == "test-only-gemini-api-key-not-for-production"
+    assert settings.gemini_model == "gemini-helium"
+
+
+def test_settings_treat_blank_and_placeholder_gemini_keys_as_unset(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.setenv("GEMINI_MODEL", "")
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    settings = Settings(_env_file=None)
+    assert settings.gemini_api_key is None
+    assert settings.gemini_model == DEFAULT_GEMINI_MODEL
+
+    monkeypatch.setenv("GEMINI_API_KEY", "<gemini-api-key>")
+    settings = Settings(_env_file=None)
+    assert settings.gemini_api_key is None
+
+
+def test_get_settings_error_omits_gemini_api_key(monkeypatch):
+    leaked = "test-only-gemini-api-key-not-for-production"
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", "short-secret")
+    monkeypatch.setenv("GEMINI_API_KEY", leaked)
+    monkeypatch.setenv("GEMINI_MODEL", "   ")
+    with pytest.raises(ConfigurationError) as caught:
+        get_settings()
+    message = str(caught.value)
+    assert leaked not in message
+    assert "short-secret" not in message
+    assert "jwt_secret" in message or "gemini_model" in message

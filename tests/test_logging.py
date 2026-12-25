@@ -47,3 +47,14 @@ def test_exception_traceback_redacts_database_url_password_secret_and_bearer():
 def test_redact_keeps_non_sensitive_debug_text():
     text = "cart lock failed for user 123"
     assert redact(text) == text
+
+
+def test_redact_removes_gemini_api_key(monkeypatch):
+    gemini_key = "test-only-gemini-api-key-not-for-production"
+    monkeypatch.setenv("GEMINI_API_KEY", gemini_key)
+    assignment = redact(f"GEMINI_API_KEY={gemini_key}")
+    bare = redact(f"provider failed for {gemini_key}")
+    assert gemini_key not in assignment
+    assert gemini_key not in bare
+    assert "GEMINI_API_KEY=[redacted]" in assignment
+    assert "[redacted-secret]" in bare

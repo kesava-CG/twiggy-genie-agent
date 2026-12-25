@@ -7,6 +7,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MIN_JWT_SECRET_LENGTH = 32
+DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
+_GEMINI_KEY_PLACEHOLDERS = {
+    "<gemini-api-key>",
+    "gemini-api-key",
+    "your-api-key",
+    "changeme",
+}
 _WEAK_JWT_SECRETS = {
     "changeme",
     "jwt_secret",
@@ -35,6 +42,8 @@ class Settings(BaseSettings):
     jwt_secret: str
     jwt_expire_minutes: int = 1440
     confirmation_ttl_minutes: int = 10
+    gemini_api_key: str | None = None
+    gemini_model: str = DEFAULT_GEMINI_MODEL
 
     @field_validator("dataset_dir", mode="before")
     @classmethod
@@ -54,6 +63,40 @@ class Settings(BaseSettings):
         if secret.lower() in _WEAK_JWT_SECRETS or len(set(secret)) < 8:
             raise ValueError("JWT_SECRET is too weak")
         return secret
+
+    @field_validator("gemini_api_key", mode="before")
+    @classmethod
+    def empty_gemini_key_is_unset(cls, value: object) -> object:
+        if value is None:
+            return None
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("gemini_api_key")
+    @classmethod
+    def gemini_key_is_not_a_placeholder(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        key = value.strip()
+        if not key or key.lower() in _GEMINI_KEY_PLACEHOLDERS:
+            return None
+        return key
+
+    @field_validator("gemini_model", mode="before")
+    @classmethod
+    def empty_gemini_model_uses_default(cls, value: object) -> object:
+        if value is None or value == "":
+            return DEFAULT_GEMINI_MODEL
+        return value
+
+    @field_validator("gemini_model")
+    @classmethod
+    def gemini_model_is_present(cls, value: str) -> str:
+        model = value.strip()
+        if not model:
+            raise ValueError("GEMINI_MODEL is required")
+        return model
 
 
 def get_settings() -> Settings:
