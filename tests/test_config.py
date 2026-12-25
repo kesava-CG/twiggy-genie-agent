@@ -25,6 +25,9 @@ def test_settings_read_database_url_from_environment(monkeypatch):
     assert settings.genie_idempotency_ttl_minutes == 30
     assert settings.genie_max_idempotency_records == 1000
     assert settings.genie_mcp_timeout_seconds == 10
+    assert settings.genie_llm_timeout_seconds == 20
+    assert settings.genie_llm_max_context_chars == 12000
+    assert settings.genie_llm_max_output_chars == 4000
 
 
 def test_settings_require_database_url(monkeypatch):

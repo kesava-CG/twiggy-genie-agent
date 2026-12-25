@@ -14,6 +14,18 @@ _GEMINI_KEY_PLACEHOLDERS = {
     "your-api-key",
     "changeme",
 }
+
+
+def usable_gemini_api_key(value: str | None) -> str | None:
+    """Return a usable Gemini API key, or None for blank and placeholder values."""
+    if not isinstance(value, str):
+        return None
+    key = value.strip()
+    if not key or key.lower() in _GEMINI_KEY_PLACEHOLDERS:
+        return None
+    return key
+
+
 _WEAK_JWT_SECRETS = {
     "changeme",
     "jwt_secret",
@@ -49,6 +61,9 @@ class Settings(BaseSettings):
     genie_idempotency_ttl_minutes: int = 30
     genie_max_idempotency_records: int = 1000
     genie_mcp_timeout_seconds: float = 10
+    genie_llm_timeout_seconds: float = 20
+    genie_llm_max_context_chars: int = 12000
+    genie_llm_max_output_chars: int = 4000
 
     @field_validator("dataset_dir", mode="before")
     @classmethod
@@ -81,12 +96,7 @@ class Settings(BaseSettings):
     @field_validator("gemini_api_key")
     @classmethod
     def gemini_key_is_not_a_placeholder(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        key = value.strip()
-        if not key or key.lower() in _GEMINI_KEY_PLACEHOLDERS:
-            return None
-        return key
+        return usable_gemini_api_key(value)
 
     @field_validator("gemini_model", mode="before")
     @classmethod
@@ -136,6 +146,27 @@ class Settings(BaseSettings):
     def mcp_timeout_is_positive(cls, value: float) -> float:
         if value <= 0:
             raise ValueError("GENIE_MCP_TIMEOUT_SECONDS must be greater than 0")
+        return value
+
+    @field_validator("genie_llm_timeout_seconds")
+    @classmethod
+    def llm_timeout_is_positive(cls, value: float) -> float:
+        if value <= 0:
+            raise ValueError("GENIE_LLM_TIMEOUT_SECONDS must be greater than 0")
+        return value
+
+    @field_validator("genie_llm_max_context_chars")
+    @classmethod
+    def llm_context_limit_is_positive(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("GENIE_LLM_MAX_CONTEXT_CHARS must be at least 1")
+        return value
+
+    @field_validator("genie_llm_max_output_chars")
+    @classmethod
+    def llm_output_limit_is_positive(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("GENIE_LLM_MAX_OUTPUT_CHARS must be at least 1")
         return value
 
 
