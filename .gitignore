@@ -1,0 +1,30 @@
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+frontend/dist/
+*.log
+.DS_Store
+
+# Credentials and private keys
+credentials.json
+credentials*.json
+*-credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+
+# Official hackathon dataset. Keep the files locally after download; do not commit them.
+twiggy_genie_v1/*
+!twiggy_genie_v1/.gitkeep

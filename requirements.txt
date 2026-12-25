@@ -1,0 +1,32 @@
+# Pinned to the versions verified for this project.
+# A fresh install must use these exact versions.
+
+# Backend framework
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+
+# Database
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.11
+alembic==1.20.1
+
+# Data validation
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+email-validator==2.4.0
+
+# Authentication
+PyJWT==2.15.1
+pwdlib[argon2]==0.4.2
+
+# MCP Server
+mcp[cli]==2.4.1
+
+# HTTP client
+httpx==0.29.0
+
+# Testing and code quality
+pytest==9.2.0
+pytest-asyncio==1.5.0
+ruff==0.17.8
