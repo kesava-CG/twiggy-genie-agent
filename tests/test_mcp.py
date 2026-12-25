@@ -20,6 +20,8 @@ from backend.app.main import create_app
 from backend.app.services.dataset_loader import load_dataset
 from tests.conftest import TEST_JWT_SECRET, _clear_commerce_data
 
+_LIVE_APPS: dict[str, object] = {}
+
 OFFICIAL_TOOLS = {
     "search_restaurants",
     "get_menu",
@@ -78,6 +80,7 @@ def live_base(engine, dataset_dir) -> Iterator[str]:
     app = create_app()
     app.dependency_overrides[get_db] = override_db
     port = _free_port()
+    _LIVE_APPS[f"http://127.0.0.1:{port}"] = app
     config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning")
     server = uvicorn.Server(config)
     thread = threading.Thread(target=server.run, daemon=True)
@@ -91,9 +94,11 @@ def live_base(engine, dataset_dir) -> Iterator[str]:
         server.should_exit = True
         thread.join(timeout=5)
         raise RuntimeError("MCP server did not start")
+    base_url = f"http://127.0.0.1:{port}"
     try:
-        yield f"http://127.0.0.1:{port}"
+        yield base_url
     finally:
+        _LIVE_APPS.pop(base_url, None)
         server.should_exit = True
         thread.join(timeout=5)
         cleanup = factory()
@@ -567,6 +572,41 @@ def test_cancel_order_tool(live_mcp, live_base):
         assert cancelled["status"] == "CANCELLED"
 
     _run(_with_client(live_mcp, token, check))
+
+
+def test_mcp_add_to_cart_invalidates_genie_confirmation(live_mcp, live_base):
+    token = _eval_token(live_base)
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Idempotency-Key": "mcp-cart-invalidate",
+    }
+    created = httpx.post(
+        f"{live_base}/api/genie/chat",
+        headers=headers,
+        json={"message": "preview please"},
+        timeout=10,
+    )
+    assert created.status_code == 200, created.text
+    conversation_id = created.json()["conversation_id"]
+    profile = httpx.get(f"{live_base}/api/profile", headers=headers, timeout=10)
+    assert profile.status_code == 200
+    app = _LIVE_APPS[live_base]
+    store = app.state.genie_store
+    with store.locked(conversation_id, profile.json()["user_id"]) as conversation:
+        conversation.state = "awaiting_confirmation"
+        conversation.confirmation_id = "conf-from-preview"
+        conversation.last_preview = {"total": 240}
+
+    async def check(mcp_client):
+        result = await mcp_client.call_tool("add_to_cart", {"dish_id": "D0001", "quantity": 1})
+        assert result.is_error is False
+
+    _run(_with_client(live_mcp, token, check))
+    stored = store.snapshot(conversation_id)
+    assert stored is not None
+    assert stored.confirmation_id is None
+    assert stored.last_preview is None
+    assert stored.state == "collecting"
 
 
 def test_mcp_app_exposes_the_commerce_database_dependency():

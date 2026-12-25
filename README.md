@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-The commerce API and the Twiggy MCP server are in place. Genie is not built yet.
+The commerce API, the Twiggy MCP server, and the Genie chat API with conversation memory are in place. LLM orchestration is not implemented yet.
 
 ## Requirements
 
@@ -107,6 +107,12 @@ Tests use `TEST_DATABASE_URL` from `.env`. That database name must end with `_te
 | `TEST_DATABASE_URL` | PostgreSQL URL used only by tests. Replace `<local-db-password>` with the same local container password |
 | `DATASET_DIR` | Optional path to the dataset folder. Empty means `twiggy_genie_v1` |
 | `JWT_SECRET` | Required secret for signing bearer tokens. Load it from `.env`. At least 32 characters, and not a common weak value. Use a different value on a hosted server |
+| `GEMINI_API_KEY` | Gemini API key for later Genie orchestration. Keep it only in `.env` |
+| `GEMINI_MODEL` | Gemini model name. Default `gemini-4-hydrogen` |
+| `GENIE_CONVERSATION_TTL_MINUTES` | Minutes before an idle Genie conversation expires. Default `30` |
+| `GENIE_MAX_HISTORY_MESSAGES` | Maximum stored messages per conversation. Default `20` |
+| `GENIE_IDEMPOTENCY_TTL_MINUTES` | Minutes before a chat idempotency record expires. Default `30` |
+| `GENIE_MAX_IDEMPOTENCY_RECORDS` | Maximum stored chat idempotency records. Default `1000` |
 
 `.env` is ignored by git. Do not commit it. Do not put a real password or JWT secret in `.env.example`.
 
@@ -167,3 +173,31 @@ Send the returned token as `Authorization: Bearer <token>` on every MCP request,
 The eight tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order` and `cancel_order`. `place_order` needs a valid unused confirmation id from `preview_order`. If the preview says reconfirmation is required, call `preview_order` again with `reconfirm: true` after the user agrees. Search and menu results do not include restaurant or dish descriptions.
 
 The group-order bonus is designed in `docs/GROUP_ORDER_DESIGN.md` and is not implemented.
+
+## Genie chat
+
+`POST /api/genie/chat` accepts a natural-language message for the signed-in user. Orchestration is not connected yet. A successful request stores the user message and returns HTTP 200 with `status` set to `not_ready`. It does not invent an assistant reply.
+
+Send the same bearer token used by the Commerce API:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/genie/chat -Headers @{ Authorization = "Bearer <token>"; "Idempotency-Key" = "chat-001" } -ContentType "application/json" -Body '{"message":"order a masala dosa"}'
+```
+
+Every chat request needs an `Idempotency-Key` header. Use a new key for each new user message. Retrying the same key for the same user and request returns the original result and does not store the message again. Reusing a key with a different message or conversation id returns 409.
+
+Example response:
+
+```json
+{
+  "conversation_id": "conversation-id-from-the-server",
+  "status": "not_ready",
+  "detail": "Genie orchestration is not ready",
+  "state": "collecting",
+  "messages": [{"role": "user", "content": "order a masala dosa"}]
+}
+```
+
+Omit `conversation_id` to start a conversation. Send the returned `conversation_id` on later turns. The conversation belongs only to the authenticated token subject. A client cannot choose the owner by sending `user_id`. Another user's conversation id returns 404.
+
+Conversation memory, idempotency records, TTL and history limits live in the API process. Restarting the application clears them. Running more than one worker process does not share this memory, so Genie chat currently requires a single process. Idle conversations expire after `GENIE_CONVERSATION_TTL_MINUTES`. Each conversation keeps at most `GENIE_MAX_HISTORY_MESSAGES` messages. Idempotency records expire after `GENIE_IDEMPOTENCY_TTL_MINUTES` and are capped by `GENIE_MAX_IDEMPOTENCY_RECORDS`.

@@ -20,6 +20,10 @@ def test_settings_read_database_url_from_environment(monkeypatch):
     settings = Settings(_env_file=None)
     assert settings.database_url.startswith("postgresql+psycopg://")
     assert settings.dataset_dir == PROJECT_ROOT / "twiggy_genie_v1"
+    assert settings.genie_conversation_ttl_minutes == 30
+    assert settings.genie_max_history_messages == 20
+    assert settings.genie_idempotency_ttl_minutes == 30
+    assert settings.genie_max_idempotency_records == 1000
 
 
 def test_settings_require_database_url(monkeypatch):

@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     confirmation_ttl_minutes: int = 10
     gemini_api_key: str | None = None
     gemini_model: str = DEFAULT_GEMINI_MODEL
+    genie_conversation_ttl_minutes: int = 30
+    genie_max_history_messages: int = 20
+    genie_idempotency_ttl_minutes: int = 30
+    genie_max_idempotency_records: int = 1000
 
     @field_validator("dataset_dir", mode="before")
     @classmethod
@@ -97,6 +101,34 @@ class Settings(BaseSettings):
         if not model:
             raise ValueError("GEMINI_MODEL is required")
         return model
+
+    @field_validator("genie_conversation_ttl_minutes")
+    @classmethod
+    def conversation_ttl_is_positive(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("GENIE_CONVERSATION_TTL_MINUTES must be at least 1")
+        return value
+
+    @field_validator("genie_max_history_messages")
+    @classmethod
+    def history_limit_is_positive(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("GENIE_MAX_HISTORY_MESSAGES must be at least 1")
+        return value
+
+    @field_validator("genie_idempotency_ttl_minutes")
+    @classmethod
+    def idempotency_ttl_is_positive(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("GENIE_IDEMPOTENCY_TTL_MINUTES must be at least 1")
+        return value
+
+    @field_validator("genie_max_idempotency_records")
+    @classmethod
+    def idempotency_limit_is_positive(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("GENIE_MAX_IDEMPOTENCY_RECORDS must be at least 1")
+        return value
 
 
 def get_settings() -> Settings:

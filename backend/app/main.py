@@ -12,6 +12,9 @@ from starlette.routing import Route
 from backend.app.api.routes import router
 from backend.app.config import ConfigurationError, get_settings
 from backend.app.errors import CommerceError
+from backend.app.genie.api import router as genie_router
+from backend.app.genie.idempotency import IdempotencyStore
+from backend.app.genie.memory import ConversationStore
 from backend.app.mcp_server.server import create_mcp_server
 from backend.app.redact import redact
 
@@ -61,7 +64,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Twiggy Commerce API", lifespan=lifespan)
+    settings = get_settings()
+    app.state.genie_store = ConversationStore(
+        ttl_minutes=settings.genie_conversation_ttl_minutes,
+        max_messages=settings.genie_max_history_messages,
+    )
+    app.state.genie_idempotency = IdempotencyStore(
+        ttl_minutes=settings.genie_idempotency_ttl_minutes,
+        max_records=settings.genie_max_idempotency_records,
+    )
     app.include_router(router)
+    app.include_router(genie_router)
     mcp_server = create_mcp_server(app)
     app.state.mcp_server = mcp_server
     mcp_http = mcp_server.streamable_http_app(streamable_http_path="/mcp", host="127.0.0.1")

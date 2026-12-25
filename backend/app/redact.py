@@ -10,6 +10,7 @@ _ASSIGNMENT = re.compile(
     r"\s*[:=]\s*([^\s,;]+)"
 )
 _BEARER = re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._\-]+")
+_JWT = re.compile(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b")
 
 
 def _configured_secrets() -> list[str]:
@@ -39,6 +40,7 @@ def redact(text: str) -> str:
     cleaned = _DATABASE_URL.sub("[redacted-database-url]", text)
     cleaned = _ASSIGNMENT.sub(r"\1=[redacted]", cleaned)
     cleaned = _BEARER.sub(r"\1[redacted]", cleaned)
+    cleaned = _JWT.sub("[redacted-jwt]", cleaned)
     for secret in sorted(_configured_secrets(), key=len, reverse=True):
         cleaned = cleaned.replace(secret, "[redacted-secret]")
     return cleaned

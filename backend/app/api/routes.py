@@ -1,9 +1,10 @@
 """HTTP routes for authentication, catalogue, carts and orders."""
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from backend.app.deps import get_current_user, get_db
+from backend.app.genie.service import invalidate_confirmations_after_cart_change
 from backend.app.models import User
 from backend.app.schemas.commerce import (
     CartItemQuantity,
@@ -114,29 +115,38 @@ def read_cart(
 @router.post("/api/cart/items", response_model=CartResponse)
 def add_cart_item(
     body: CartItemWrite,
+    request: Request,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_db),
 ) -> CartResponse:
-    return cart.add_item(session, user, body.dish_id, body.quantity)
+    result = cart.add_item(session, user, body.dish_id, body.quantity)
+    invalidate_confirmations_after_cart_change(request, user.id)
+    return result
 
 
 @router.patch("/api/cart/items/{dish_id}", response_model=CartResponse)
 def update_cart_item(
     dish_id: str,
     body: CartItemQuantity,
+    request: Request,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_db),
 ) -> CartResponse:
-    return cart.set_quantity(session, user, dish_id, body.quantity)
+    result = cart.set_quantity(session, user, dish_id, body.quantity)
+    invalidate_confirmations_after_cart_change(request, user.id)
+    return result
 
 
 @router.delete("/api/cart/items/{dish_id}", response_model=CartResponse)
 def delete_cart_item(
     dish_id: str,
+    request: Request,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_db),
 ) -> CartResponse:
-    return cart.remove_item(session, user, dish_id)
+    result = cart.remove_item(session, user, dish_id)
+    invalidate_confirmations_after_cart_change(request, user.id)
+    return result
 
 
 @router.post("/api/orders/preview", response_model=PreviewResponse)
