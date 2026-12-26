@@ -4,7 +4,10 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from backend.app.deps import get_current_user, get_db
-from backend.app.genie.service import invalidate_confirmations_after_cart_change
+from backend.app.genie.service import (
+    invalidate_confirmations_after_cart_change,
+    record_checkout_placement,
+)
 from backend.app.models import User
 from backend.app.schemas.commerce import (
     CartItemQuantity,
@@ -161,10 +164,13 @@ def preview(
 @router.post("/api/orders", response_model=OrderResponse)
 def place(
     body: PlaceOrderRequest,
+    request: Request,
     user: User = Depends(get_current_user),
     session: Session = Depends(get_db),
 ) -> OrderResponse:
-    return orders.place_order(session, user, body.confirmation_id)
+    order = orders.place_order(session, user, body.confirmation_id)
+    record_checkout_placement(request, user.id, body.confirmation_id, order.id)
+    return order
 
 
 @router.get("/api/orders", response_model=list[OrderResponse])

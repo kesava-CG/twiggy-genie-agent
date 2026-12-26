@@ -41,13 +41,17 @@ from backend.app.genie.mcp_errors import (
 )
 from backend.app.genie.memory import Conversation
 from backend.app.genie.ordering import (
+    added_reply,
     cancelled_reply,
+    cart_reply,
     clear_confirmation,
     confirmation_prompt_was_asked,
     declined_reply,
+    is_cart_view_request,
     is_explicit_no,
     is_explicit_yes,
     latest_user_message,
+    normalized_reply,
     placed_reply,
     placement_refused,
     preview_reply,
@@ -185,11 +189,19 @@ class GenieOrchestrator:
         )
         if handled is not None:
             return handled
+        refusal = latest_user_message(conversation)
+        if (
+            conversation.last_order_id
+            and is_explicit_no(refusal)
+            and normalized_reply(refusal) not in {"cancel", "stop"}
+        ):
+            return await self._existing_order_reply(client, conversation.last_order_id)
         declarations = declarations_for_state(conversation.state)
         messages = build_llm_messages(conversation)
         replay: list[Any] = []
         pending: tuple[ToolFunctionResponse, ...] = ()
         mcp_calls = 0
+        added_message: str | None = None
         for _turn in range(MAX_MODEL_TURNS):
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -208,7 +220,8 @@ class GenieOrchestrator:
                 replay.append(_function_response_content(pending))
                 pending = ()
             if result.kind == "text":
-                return result.text
+                reply = added_message if added_message is not None else result.text
+                return await self._finalize_reply(client, conversation, reply)
             logger.info(
                 "Genie model turn provider=%s kind=tool_calls proposals=%s",
                 type(self._llm).__name__,
@@ -241,6 +254,7 @@ class GenieOrchestrator:
             responses: list[ToolFunctionResponse] = []
             preview_message: str | None = None
             cancel_message: str | None = None
+            add_message: str | None = None
             for call in validated:
                 if mcp_calls >= MAX_MCP_CALLS:
                     raise CommerceError(502, _INCOMPLETE, "agent_execution_failure")
@@ -265,6 +279,10 @@ class GenieOrchestrator:
                 mcp_calls += 1
                 if call.name == "add_to_cart" and not tool_failed(payload):
                     clear_confirmation(conversation)
+                    add_message = added_reply(
+                        tool_data(payload),
+                        str(arguments.get("dish_id") or "") or None,
+                    )
                 if call.name == "preview_order":
                     preview_message = self._apply_preview(
                         conversation,
@@ -285,6 +303,8 @@ class GenieOrchestrator:
                 )
             if preview_message is not None:
                 return preview_message
+            if add_message is not None and all(call.name == "add_to_cart" for call in validated):
+                added_message = add_message
             if len(validated) == 1 and validated[0].name == "cancel_order":
                 if cancel_message is not None:
                     return cancel_message
@@ -311,7 +331,7 @@ class GenieOrchestrator:
         if (
             conversation.state == "ordered"
             and conversation.last_order_id
-            and is_explicit_yes(message)
+            and (is_explicit_yes(message) or is_explicit_no(message))
         ):
             return await self._existing_order_reply(client, conversation.last_order_id)
         if conversation.state not in {"awaiting_confirmation", "awaiting_reconfirmation"}:
@@ -402,6 +422,22 @@ class GenieOrchestrator:
         conversation.reconfirmation_required = False
         conversation.last_preview = None
         return placed_reply(order)
+
+    async def _finalize_reply(
+        self,
+        client: GenieMcpClient,
+        conversation: Conversation,
+        reply: str,
+    ) -> str:
+        if not is_cart_view_request(latest_user_message(conversation)):
+            return reply
+        try:
+            payload = sanitize_tool_result("view_cart", await client.call_tool("view_cart", {}))
+        except GenieMcpError, CommerceError:
+            raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure") from None
+        if tool_failed(payload):
+            return "I could not read the current cart."
+        return cart_reply(tool_data(payload))
 
     async def _existing_order_reply(self, client: GenieMcpClient, order_id: str) -> str:
         try:

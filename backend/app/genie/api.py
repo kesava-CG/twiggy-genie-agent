@@ -9,12 +9,13 @@ from backend.app.errors import CommerceError
 from backend.app.genie.idempotency import IDEMPOTENCY_KEY_PATTERN, IdempotencyStore
 from backend.app.genie.memory import ConversationStore
 from backend.app.genie.orchestrator import GenieOrchestrator
-from backend.app.genie.schemas import GenieChatRequest, GenieChatResponse
-from backend.app.genie.service import handle_chat
+from backend.app.genie.schemas import CONVERSATION_ID_PATTERN, GenieChatRequest, GenieChatResponse
+from backend.app.genie.service import handle_chat, read_conversation
 from backend.app.models import User
 
 router = APIRouter()
 _IDEMPOTENCY_KEY = re.compile(IDEMPOTENCY_KEY_PATTERN)
+_CONVERSATION_ID = re.compile(CONVERSATION_ID_PATTERN)
 
 
 def get_conversation_store(request: Request) -> ConversationStore:
@@ -64,3 +65,14 @@ async def genie_chat(
         token=token.strip(),
         orchestrator=orchestrator,
     )
+
+
+@router.get("/api/genie/conversations/{conversation_id}", response_model=GenieChatResponse)
+def genie_conversation(
+    conversation_id: str,
+    user: User = Depends(get_current_user),
+    store: ConversationStore = Depends(get_conversation_store),
+) -> GenieChatResponse:
+    if not _CONVERSATION_ID.fullmatch(conversation_id):
+        raise CommerceError(404, "Conversation not found")
+    return read_conversation(store, user.id, conversation_id)

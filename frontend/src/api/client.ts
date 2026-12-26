@@ -215,6 +215,10 @@ export function cancelOrder(orderId: string): Promise<OrderResponse> {
   });
 }
 
+export function getGenieConversation(conversationId: string): Promise<GenieChatResponse> {
+  return request<GenieChatResponse>(`/api/genie/conversations/${encodeURIComponent(conversationId)}`);
+}
+
 export function chatWithGenie(
   message: string,
   conversationId: string | null,

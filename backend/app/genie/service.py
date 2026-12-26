@@ -1,6 +1,7 @@
 """Genie chat orchestration, conversation memory and confirmation invalidation."""
 
 from backend.app.errors import CommerceError
+from backend.app.genie.currency import normalize_inr_amounts
 from backend.app.genie.idempotency import IdempotencyStore, request_fingerprint
 from backend.app.genie.memory import Conversation, ConversationStore
 from backend.app.genie.orchestrator import GenieOrchestrator
@@ -52,11 +53,13 @@ async def handle_chat(
                 return response
             if orchestrator is None:
                 raise CommerceError(503, "Genie is not configured")
-            reply = await orchestrator.run(
-                conversation=conversation,
-                token=token,
-                user_id=user_id,
-                idempotency_key=idempotency_key,
+            reply = normalize_inr_amounts(
+                await orchestrator.run(
+                    conversation=conversation,
+                    token=token,
+                    user_id=user_id,
+                    idempotency_key=idempotency_key,
+                )
             )
             store.apply_ordering_state(conversation.id, user_id, conversation)
             response = _persist_assistant_reply(store, user_id, conversation.id, reply)
@@ -140,6 +143,14 @@ def _persist_assistant_reply(
         return _chat_response(conversation)
 
 
+def read_conversation(
+    store: ConversationStore,
+    user_id: str,
+    conversation_id: str,
+) -> GenieChatResponse:
+    return _chat_response(store.get_owned(conversation_id, user_id))
+
+
 def invalidate_confirmation_after_cart_change(
     store: ConversationStore,
     conversation_id: str,
@@ -157,6 +168,18 @@ def invalidate_confirmations_after_cart_change(request: object, user_id: str) ->
     store.invalidate_confirmations_for_user(user_id)
 
 
+def record_checkout_placement(
+    request: object,
+    user_id: str,
+    confirmation_id: str,
+    order_id: str,
+) -> None:
+    store = getattr(request.app.state, "genie_store", None)
+    if store is None:
+        return
+    store.record_checkout_placement(user_id, confirmation_id, order_id)
+
+
 def _chat_response(conversation: Conversation) -> GenieChatResponse:
     return GenieChatResponse(
         conversation_id=conversation.id,
@@ -164,7 +187,10 @@ def _chat_response(conversation: Conversation) -> GenieChatResponse:
         detail=READY_DETAIL,
         state=conversation.state,
         messages=[
-            GenieMessageResponse(role=message.role, content=message.content)
+            GenieMessageResponse(
+                role=message.role,
+                content=normalize_inr_amounts(message.content),
+            )
             for message in conversation.messages
         ],
     )

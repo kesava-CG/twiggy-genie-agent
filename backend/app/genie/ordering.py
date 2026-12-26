@@ -9,7 +9,16 @@ from backend.app.genie.memory import Conversation
 
 ORDER_STATES = frozenset({"awaiting_confirmation", "awaiting_reconfirmation", "ordered"})
 _YES = re.compile(r"^(yes|yes please|confirm|i confirm|place the order|place my order|go ahead)$")
-_NO = re.compile(r"^(no|no thanks|do not place|don't place|stop|cancel)$")
+_NO = re.compile(
+    r"^(?:"
+    r"no|no thanks|do not place|don't place|stop|cancel|"
+    r"do not place the order|don't place the order|"
+    r"no do not place(?: the order)?|no don't place(?: the order)?"
+    r")$"
+)
+_CART_VIEW = re.compile(
+    r"^(?:(?:show|view)(?: me)?(?: my| the)? cart|what(?:'s| is) in my cart|my cart)$"
+)
 _CONFIRMATION_ID = re.compile(r"^[A-Za-z0-9_-]{1,36}$")
 
 
@@ -23,7 +32,13 @@ def is_explicit_yes(message: str) -> bool:
 
 
 def is_explicit_no(message: str) -> bool:
-    return _NO.fullmatch(normalized_reply(message)) is not None
+    cleaned = re.sub(r"[,]+", " ", normalized_reply(message))
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return _NO.fullmatch(cleaned) is not None
+
+
+def is_cart_view_request(message: str) -> bool:
+    return _CART_VIEW.fullmatch(normalized_reply(message)) is not None
 
 
 def latest_user_message(conversation: Conversation) -> str:
@@ -123,6 +138,52 @@ def placement_refused() -> str:
 
 def declined_reply() -> str:
     return "I did not place the order."
+
+
+def added_reply(cart: dict[str, Any], dish_id: str | None = None) -> str:
+    """Describe a successful cart add from Commerce prices, not model wording."""
+    items = cart.get("items")
+    total = cart.get("total", 0)
+    line = None
+    if isinstance(items, list):
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            if dish_id is None or item.get("dish_id") == dish_id:
+                line = item
+                if dish_id is not None:
+                    break
+    if line is None:
+        return cart_reply(cart)
+    name = line.get("name") or line.get("dish_id")
+    quantity = line.get("quantity")
+    unit_price = line.get("unit_price")
+    line_total = line.get("line_total")
+    resolved_id = line.get("dish_id")
+    return (
+        f"Added {quantity} x {name} ({resolved_id}). "
+        f"Unit price ₹{unit_price}. Line total ₹{line_total}. Cart total ₹{total}."
+    )
+
+
+def cart_reply(cart: dict[str, Any]) -> str:
+    items = cart.get("items")
+    total = cart.get("total", 0)
+    if not isinstance(items, list) or not items:
+        return f"Your cart is empty. Total ₹{total}."
+    parts: list[str] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        name = item.get("name") or item.get("dish_id")
+        dish_id = item.get("dish_id")
+        quantity = item.get("quantity")
+        if dish_id:
+            parts.append(f"{quantity} x {name} ({dish_id})")
+        else:
+            parts.append(f"{quantity} x {name}")
+    summary = ", ".join(parts) if parts else "no items"
+    return f"Your cart: {summary}. Total ₹{total}."
 
 
 def _item_lines(items: object) -> str:

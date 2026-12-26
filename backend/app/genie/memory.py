@@ -194,3 +194,34 @@ class ConversationStore:
                     self.invalidate_confirmation(conversation)
             except CommerceError:
                 continue
+
+    def record_checkout_placement(
+        self,
+        user_id: str,
+        confirmation_id: str,
+        order_id: str,
+    ) -> None:
+        """Consume this user's pending Genie confirmation after checkout places."""
+        with self._guard:
+            conversation_ids = [
+                conversation.id
+                for conversation in self._conversations.values()
+                if conversation.user_id == user_id
+            ]
+        for conversation_id in conversation_ids:
+            try:
+                with self.locked(conversation_id, user_id) as conversation:
+                    pending = conversation.state in {
+                        "awaiting_confirmation",
+                        "awaiting_reconfirmation",
+                    }
+                    matched = conversation.confirmation_id == confirmation_id
+                    conversation.confirmation_id = None
+                    conversation.last_preview = None
+                    conversation.reconfirmation_required = False
+                    conversation.pending_cart_proposal = None
+                    conversation.last_order_id = order_id
+                    if pending or matched:
+                        conversation.state = "ordered"
+            except CommerceError:
+                continue

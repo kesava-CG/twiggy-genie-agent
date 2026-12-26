@@ -1,7 +1,13 @@
-import { useState, type FormEvent } from "react";
-import { chatWithGenie, genieErrorMessage, newIdempotencyKey } from "../api/client";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  ApiError,
+  chatWithGenie,
+  genieErrorMessage,
+  getGenieConversation,
+  newIdempotencyKey,
+} from "../api/client";
 import type { GenieChatResponse } from "../api/types";
-import { ErrorState, LoadingState, SuccessState } from "../components/Feedback";
+import { ErrorState, LoadingState, SuccessState, normalizeInrText } from "../components/Feedback";
 import { clearConversationId, readConversationId, writeConversationId } from "../session";
 
 const STATE_COPY: Record<GenieChatResponse["state"], string> = {
@@ -19,6 +25,42 @@ export function GeniePage() {
   const [error, setError] = useState<string | null>(null);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const conversationId = readConversationId();
+    if (!conversationId) {
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    getGenieConversation(conversationId)
+      .then((response) => {
+        if (cancelled) {
+          return;
+        }
+        writeConversationId(response.conversation_id);
+        setConversation(response);
+      })
+      .catch((caught: unknown) => {
+        if (cancelled) {
+          return;
+        }
+        if (caught instanceof ApiError && caught.status === 404) {
+          clearConversationId();
+          setConversation(null);
+          return;
+        }
+        setError(genieErrorMessage(caught));
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function send(message: string, reuseKey: boolean) {
     const key = reuseKey && pendingKey && pendingMessage === message ? pendingKey : newIdempotencyKey();
@@ -71,7 +113,7 @@ export function GeniePage() {
         {(conversation?.messages ?? []).map((message, index) => (
           <article key={`${message.role}-${index}`} className={`bubble bubble-${message.role}`}>
             <strong>{message.role === "user" ? "You" : "Genie"}</strong>
-            <p>{message.content}</p>
+            <p>{normalizeInrText(message.content)}</p>
           </article>
         ))}
       </div>
