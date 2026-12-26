@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-The commerce API, the Twiggy MCP server, Genie chat memory, and an internal Gemini provider adapter are in place. Chat orchestration is not connected yet.
+The commerce API, the Twiggy MCP server, Genie chat memory, the Gemini provider adapter, bounded Genie orchestration, safe ordering, and agent guardrails are in place.
 
 ## Requirements
 
@@ -114,7 +114,7 @@ Tests use `TEST_DATABASE_URL` from `.env`. That database name must end with `_te
 | `GENIE_IDEMPOTENCY_TTL_MINUTES` | Minutes before a chat idempotency record expires. Default `30` |
 | `GENIE_MAX_IDEMPOTENCY_RECORDS` | Maximum stored chat idempotency records. Default `1000` |
 | `GENIE_MCP_TIMEOUT_SECONDS` | Seconds before a Genie MCP client request times out. Default `10` |
-| `GENIE_LLM_TIMEOUT_SECONDS` | Seconds before a Gemini request times out. Default `20` |
+| `GENIE_LLM_TIMEOUT_SECONDS` | Seconds before a Gemini request times out. Default `60` |
 | `GENIE_LLM_MAX_CONTEXT_CHARS` | Maximum characters sent to Gemini from conversation history. Default `12000` |
 | `GENIE_LLM_MAX_OUTPUT_CHARS` | Maximum accepted Gemini reply length. Default `4000` |
 
@@ -180,7 +180,7 @@ The group-order bonus is designed in `docs/GROUP_ORDER_DESIGN.md` and is not imp
 
 ## Genie chat
 
-`POST /api/genie/chat` accepts a natural-language message for the signed-in user. Orchestration is not connected yet. A successful request stores the user message and returns HTTP 200 with `status` set to `not_ready`. It does not invent an assistant reply.
+`POST /api/genie/chat` accepts a natural-language message for the signed-in user. A successful request stores the user message, runs bounded orchestration, and returns HTTP 200 with `status` set to `ok` and an assistant reply. Genie can search restaurants, read menus, view or add to the cart, preview an order, place it only after an explicit yes, track an order, and cancel an owned order. Confirmation ids stay on the server.
 
 Send the same bearer token used by the Commerce API:
 
@@ -195,10 +195,13 @@ Example response:
 ```json
 {
   "conversation_id": "conversation-id-from-the-server",
-  "status": "not_ready",
-  "detail": "Genie orchestration is not ready",
+  "status": "ok",
+  "detail": "Genie replied",
   "state": "collecting",
-  "messages": [{"role": "user", "content": "order a masala dosa"}]
+  "messages": [
+    {"role": "user", "content": "order a masala dosa"},
+    {"role": "assistant", "content": "I can help you find a masala dosa and prepare the cart."}
+  ]
 }
 ```
 
@@ -206,6 +209,6 @@ Omit `conversation_id` to start a conversation. Send the returned `conversation_
 
 Conversation memory, idempotency records, TTL and history limits live in the API process. Restarting the application clears them. Running more than one worker process does not share this memory, so Genie chat currently requires a single process. Idle conversations expire after `GENIE_CONVERSATION_TTL_MINUTES`. Each conversation keeps at most `GENIE_MAX_HISTORY_MESSAGES` messages. Idempotency records expire after `GENIE_IDEMPOTENCY_TTL_MINUTES` and are capped by `GENIE_MAX_IDEMPOTENCY_RECORDS`.
 
-Genie also has an internal asynchronous MCP client. It connects to the existing `/mcp` endpoint over Streamable HTTP and forwards the signed-in user's JWT. Each user gets a separate client, HTTP transport and session. The client does not accept `user_id`. Chat orchestration is still not connected, and Genie does not place orders.
+Genie also has an internal asynchronous MCP client. It connects to the existing `/mcp` endpoint over Streamable HTTP and forwards the signed-in user's JWT. Each user gets a separate client, HTTP transport and session. The client does not accept `user_id`. Chat orchestration uses this client. Placement uses the stored confirmation id only after the user replies yes.
 
-Genie also has an internal Gemini provider adapter. It reads `GEMINI_API_KEY` and `GEMINI_MODEL` on the backend, sends bounded conversation context, and returns validated text. Automatic function calling is disabled. The public chat endpoint does not call Gemini yet. Live Gemini checks are optional and run only when a real API key is configured.
+Genie also has an internal Gemini provider adapter. It reads `GEMINI_API_KEY` and `GEMINI_MODEL` on the backend, sends bounded conversation context, and returns validated text or tool-call proposals. Automatic function calling is disabled. Only the Python orchestrator may execute MCP tools. Live Gemini checks are optional and run only when a real API key is configured.

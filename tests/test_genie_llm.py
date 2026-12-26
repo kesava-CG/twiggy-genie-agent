@@ -13,8 +13,10 @@ from backend.app.genie.llm import (
     MAX_LLM_ATTEMPTS,
     GeminiProvider,
     LlmRequest,
+    _retry_delay_seconds,
     request_from_conversation,
     validate_model_response,
+    validate_model_turn,
 )
 from backend.app.genie.llm_context import build_llm_messages, sanitize_context_text
 from backend.app.genie.llm_errors import (
@@ -26,6 +28,7 @@ from backend.app.genie.llm_errors import (
     GenieLlmTimeoutError,
     GenieLlmUnavailableError,
 )
+from backend.app.genie.llm_tools import LlmTurnRequest, ToolDeclaration, ToolFunctionResponse
 from backend.app.genie.memory import Conversation, ConversationMessage
 from tests.conftest import TEST_JWT_SECRET
 
@@ -71,7 +74,12 @@ def _blocked() -> types.GenerateContentResponse:
     )
 
 
-def _function_call() -> types.GenerateContentResponse:
+def _function_call(
+    name: str = "search_restaurants",
+    args: dict | None = None,
+    call_id: str | None = "call-1",
+    thought_signature: bytes | None = b"thought-sig-1",
+) -> types.GenerateContentResponse:
     return types.GenerateContentResponse(
         candidates=[
             types.Candidate(
@@ -80,9 +88,11 @@ def _function_call() -> types.GenerateContentResponse:
                     parts=[
                         types.Part(
                             function_call=types.FunctionCall(
-                                name="search_restaurants",
-                                args={"query": "dosa"},
-                            )
+                                id=call_id,
+                                name=name,
+                                args=args if args is not None else {"city": "Bengaluru"},
+                            ),
+                            thought_signature=thought_signature,
                         )
                     ],
                 ),
@@ -331,7 +341,25 @@ def test_gemini_sdk_invocation_uses_explicit_key_and_disables_afc(monkeypatch):
     assert config.system_instruction
 
 
-def test_gemini_retries_once_for_rate_limit_and_server_errors():
+def test_gemini_retry_delay_uses_bounded_exponential_jitter(monkeypatch):
+    seen: list[tuple[float, float]] = []
+
+    def fake_uniform(low: float, high: float) -> float:
+        seen.append((low, high))
+        return high
+
+    monkeypatch.setattr("backend.app.genie.llm.random.uniform", fake_uniform)
+    assert _retry_delay_seconds(1) == 1.0
+    assert _retry_delay_seconds(2) == 2.0
+    assert _retry_delay_seconds(8) == 8.0
+    assert seen == [(0, 1.0), (0, 2.0), (0, 8.0)]
+
+
+def test_gemini_retries_once_for_rate_limit_and_server_errors(monkeypatch):
+    async def record_sleep(_delay: float) -> None:
+        return None
+
+    monkeypatch.setattr("backend.app.genie.llm.asyncio.sleep", record_sleep)
     rate_limited = genai_errors.ClientError(429, {"error": {"message": "slow down"}})
     server_error = genai_errors.ServerError(503, {"error": {"message": "unavailable"}})
     provider, client, _factory = _provider([rate_limited, _success("after retry")])
@@ -342,24 +370,116 @@ def test_gemini_retries_once_for_rate_limit_and_server_errors():
     result = _run(check())
     assert result.text == "after retry"
     assert len(client.aio.models.calls) == 2
-    assert MAX_LLM_ATTEMPTS == 2
+    assert MAX_LLM_ATTEMPTS == 3
 
-    provider, client, _factory = _provider([server_error, server_error])
+    provider, client, _factory = _provider([server_error, server_error, server_error])
 
     async def fail():
         with pytest.raises(GenieLlmUnavailableError):
             await provider.generate(LlmRequest(messages=()))
 
     _run(fail())
-    assert len(client.aio.models.calls) == 2
+    assert len(client.aio.models.calls) == 3
 
-    provider, client, _factory = _provider([rate_limited, rate_limited])
+    provider, client, _factory = _provider([rate_limited, rate_limited, rate_limited])
 
     async def still_limited():
         with pytest.raises(GenieLlmRateLimitError):
             await provider.generate(LlmRequest(messages=()))
 
     _run(still_limited())
+    assert len(client.aio.models.calls) == 3
+
+
+def test_gemini_retries_http_503_then_stops_at_the_attempt_limit(monkeypatch):
+    sleeps: list[float] = []
+
+    async def record_sleep(delay: float) -> None:
+        sleeps.append(delay)
+
+    monkeypatch.setattr("backend.app.genie.llm.asyncio.sleep", record_sleep)
+    monkeypatch.setattr("backend.app.genie.llm.random.uniform", lambda _low, high: high)
+    unavailable = genai_errors.ServerError(
+        503,
+        {"error": {"message": f"busy {TEST_GEMINI_KEY}"}},
+    )
+    provider, client, _factory = _provider(
+        [unavailable, _success("after 503")],
+        timeout_seconds=20,
+    )
+
+    async def recover():
+        return await provider.generate(LlmRequest(messages=()))
+
+    result = _run(recover())
+    assert result.text == "after 503"
+    assert len(client.aio.models.calls) == 2
+    assert sleeps == [1.0]
+
+    provider, client, _factory = _provider(
+        [unavailable, unavailable, unavailable, _success("too late")]
+    )
+
+    async def exhausted():
+        with pytest.raises(GenieLlmUnavailableError) as caught:
+            await provider.generate(LlmRequest(messages=()))
+        return str(caught.value)
+
+    message = _run(exhausted())
+    assert message == "Gemini provider is unavailable"
+    assert TEST_GEMINI_KEY not in message
+    assert len(client.aio.models.calls) == 3
+    assert MAX_LLM_ATTEMPTS == 3
+
+
+def test_gemini_rate_limit_retry_is_bounded_and_safe(monkeypatch):
+    async def record_sleep(_delay: float) -> None:
+        return None
+
+    monkeypatch.setattr("backend.app.genie.llm.asyncio.sleep", record_sleep)
+    limited = genai_errors.ClientError(429, {"error": {"message": f"slow {TEST_GEMINI_KEY}"}})
+    provider, client, _factory = _provider([limited, _success("after limit")])
+
+    async def recover():
+        return await provider.generate(LlmRequest(messages=()))
+
+    result = _run(recover())
+    assert result.text == "after limit"
+    assert len(client.aio.models.calls) == 2
+
+    provider, client, _factory = _provider([limited, limited, limited, _success("too late")])
+
+    async def exhausted():
+        with pytest.raises(GenieLlmRateLimitError) as caught:
+            await provider.generate(LlmRequest(messages=()))
+        return str(caught.value)
+
+    message = _run(exhausted())
+    assert message == "Gemini rate limit exceeded"
+    assert TEST_GEMINI_KEY not in message
+    assert len(client.aio.models.calls) == 3
+
+
+def test_gemini_honors_retry_after_without_exceeding_the_backoff_cap(monkeypatch):
+    sleeps: list[float] = []
+
+    async def record_sleep(delay: float) -> None:
+        sleeps.append(delay)
+
+    monkeypatch.setattr("backend.app.genie.llm.asyncio.sleep", record_sleep)
+    limited = genai_errors.ClientError(429, {"error": {"message": "slow down"}})
+    limited.response = type("Resp", (), {"headers": {"Retry-After": "30"}})()
+    provider, client, _factory = _provider(
+        [limited, _success("after retry-after")],
+        timeout_seconds=20,
+    )
+
+    async def check():
+        return await provider.generate(LlmRequest(messages=()))
+
+    result = _run(check())
+    assert result.text == "after retry-after"
+    assert sleeps == [8.0]
     assert len(client.aio.models.calls) == 2
 
 
@@ -413,16 +533,58 @@ def test_gemini_overall_timeout_stops_the_request():
     assert len(client.aio.models.calls) == 1
 
 
-def test_gemini_maps_httpx2_connect_error_and_retries_once():
+def test_gemini_timeout_error_and_logs_omit_the_api_key(monkeypatch):
+    async def hang():
+        await asyncio.sleep(1)
+        return _success()
+
+    provider, client, _factory = _provider([hang, _success("should-not-run")], timeout_seconds=0.05)
+    records: list[str] = []
+
+    class _Capture(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            records.append(record.getMessage())
+
+    logger = logging.getLogger("twiggy")
+    handler = _Capture()
+    previous_level = logger.level
+    previous_disabled = logger.disabled
+    logger.addHandler(handler)
+    logger.setLevel(logging.ERROR)
+    logger.disabled = False
+
+    async def check():
+        with pytest.raises(GenieLlmTimeoutError) as caught:
+            await provider.generate(LlmRequest(messages=()))
+        return str(caught.value)
+
+    try:
+        message = _run(check())
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(previous_level)
+        logger.disabled = previous_disabled
+    combined = " ".join(records)
+    assert message == "Gemini request timed out"
+    assert TEST_GEMINI_KEY not in message
+    assert TEST_GEMINI_KEY not in combined
+    assert len(client.aio.models.calls) == 1
+
+
+def test_gemini_maps_httpx2_connect_error_and_retries_once(monkeypatch):
+    async def record_sleep(_delay: float) -> None:
+        return None
+
+    monkeypatch.setattr("backend.app.genie.llm.asyncio.sleep", record_sleep)
     error = httpx2.ConnectError("failed to connect to generativelanguage.googleapis.com")
-    provider, client, _factory = _provider([error, error])
+    provider, client, _factory = _provider([error, error, error])
 
     async def check():
         with pytest.raises(GenieLlmUnavailableError):
             await provider.generate(LlmRequest(messages=()))
 
     _run(check())
-    assert len(client.aio.models.calls) == 2
+    assert len(client.aio.models.calls) == 3
 
 
 def test_gemini_maps_httpx2_connect_timeout_without_retry():
@@ -452,7 +614,11 @@ def test_gemini_maps_httpx2_read_timeout_without_retry():
     assert len(client.aio.models.calls) == 1
 
 
-def test_gemini_maps_generic_httpx2_transport_failure_and_retries():
+def test_gemini_maps_generic_httpx2_transport_failure_and_retries(monkeypatch):
+    async def record_sleep(_delay: float) -> None:
+        return None
+
+    monkeypatch.setattr("backend.app.genie.llm.asyncio.sleep", record_sleep)
     first = httpx2.TransportError("network blip")
     provider, client, _factory = _provider([first, _success("after transport retry")])
 
@@ -464,7 +630,11 @@ def test_gemini_maps_generic_httpx2_transport_failure_and_retries():
     assert len(client.aio.models.calls) == 2
 
     provider, client, _factory = _provider(
-        [httpx2.TransportError("still down"), httpx2.TransportError("still down")]
+        [
+            httpx2.TransportError("still down"),
+            httpx2.TransportError("still down"),
+            httpx2.TransportError("still down"),
+        ]
     )
 
     async def exhausted():
@@ -475,14 +645,18 @@ def test_gemini_maps_generic_httpx2_transport_failure_and_retries():
     message = _run(exhausted())
     assert message == "Gemini provider is unavailable"
     assert "still down" not in message
-    assert len(client.aio.models.calls) == 2
+    assert len(client.aio.models.calls) == 3
 
 
-def test_gemini_httpx2_errors_do_not_leak_transport_details():
+def test_gemini_httpx2_errors_do_not_leak_transport_details(monkeypatch):
+    async def record_sleep(_delay: float) -> None:
+        return None
+
+    monkeypatch.setattr("backend.app.genie.llm.asyncio.sleep", record_sleep)
     leaking = httpx2.ConnectError(
         f"connect failed for key {TEST_GEMINI_KEY} at https://example.invalid"
     )
-    provider, _client, _factory = _provider([leaking, leaking])
+    provider, _client, _factory = _provider([leaking, leaking, leaking])
     records: list[str] = []
 
     class _Capture(logging.Handler):
@@ -539,6 +713,33 @@ def test_gemini_cancellation_propagates_without_mapping():
     assert client.aio.closed is True
 
 
+def test_gemini_cancellation_during_retry_backoff_does_not_retry(monkeypatch):
+    started = asyncio.Event()
+    real_sleep = asyncio.sleep
+
+    async def cancellable_sleep(_delay: float) -> None:
+        started.set()
+        await real_sleep(10)
+
+    monkeypatch.setattr("backend.app.genie.llm.asyncio.sleep", cancellable_sleep)
+    provider, client, _factory = _provider(
+        [
+            genai_errors.ServerError(503, {"error": {"message": "unavailable"}}),
+            _success("should-not-run"),
+        ]
+    )
+
+    async def check():
+        task = asyncio.create_task(provider.generate(LlmRequest(messages=())))
+        await started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+    _run(check())
+    assert len(client.aio.models.calls) == 1
+
+
 def test_empty_blocked_function_call_and_long_outputs_are_rejected():
     with pytest.raises(GenieLlmOutputError):
         validate_model_response(
@@ -569,9 +770,13 @@ def test_empty_blocked_function_call_and_long_outputs_are_rejected():
     assert accepted.finish_reason == "STOP"
 
 
-def test_gemini_errors_and_logs_redact_the_api_key(caplog):
+def test_gemini_errors_and_logs_redact_the_api_key(monkeypatch, caplog):
+    async def record_sleep(_delay: float) -> None:
+        return None
+
+    monkeypatch.setattr("backend.app.genie.llm.asyncio.sleep", record_sleep)
     leaking = RuntimeError(f"provider exploded with {TEST_GEMINI_KEY}")
-    provider, _client, _factory = _provider([leaking, leaking])
+    provider, _client, _factory = _provider([leaking, leaking, leaking])
 
     async def check():
         with pytest.raises(GenieLlmUnavailableError) as caught:
@@ -601,6 +806,154 @@ def test_gemini_provider_closes_sdk_resources():
     assert provider._api_key == ""
 
 
+def test_generate_still_rejects_function_calls():
+    with pytest.raises(GenieLlmOutputError):
+        validate_model_response(
+            _function_call(),
+            model="gemini-4-hydrogen",
+            max_output_chars=4000,
+        )
+
+
+def test_generate_turn_returns_typed_proposals_and_keeps_replay_content():
+    response = _function_call()
+    turn = validate_model_turn(response, model="gemini-4-hydrogen", max_output_chars=4000)
+    assert turn.kind == "tool_calls"
+    assert turn.proposals[0].name == "search_restaurants"
+    assert turn.proposals[0].arguments == {"city": "Bengaluru"}
+    assert turn.proposals[0].call_id == "call-1"
+    assert turn.replay_content is response.candidates[0].content
+    assert turn.replay_content.parts[0].thought_signature == b"thought-sig-1"
+
+
+def test_generate_turn_sends_allowlisted_tools_with_auto_mode_and_disabled_afc():
+    provider, client, factory = _provider([_function_call(), _success("Found dosa places.")])
+    declaration = ToolDeclaration(
+        name="search_restaurants",
+        description="Search restaurants",
+        parameters={"type": "object", "properties": {"city": {"type": "string"}}},
+    )
+
+    async def check():
+        first = await provider.generate_turn(
+            LlmTurnRequest(
+                messages=build_llm_messages(
+                    _conversation(("user", "find dosa")),
+                    max_messages=20,
+                    max_chars=12000,
+                ),
+                tools=(declaration,),
+            )
+        )
+        second = await provider.generate_turn(
+            LlmTurnRequest(
+                messages=(),
+                tools=(declaration,),
+                replay_contents=(first.replay_content,),
+                function_responses=(
+                    ToolFunctionResponse(
+                        name="search_restaurants",
+                        call_id="call-1",
+                        response={"untrusted_tool_result": True, "data": [{"id": "R001"}]},
+                    ),
+                ),
+            )
+        )
+        await provider.aclose()
+        return first, second
+
+    first, second = _run(check())
+    assert first.kind == "tool_calls"
+    assert second.kind == "text"
+    assert second.text == "Found dosa places."
+    config = client.aio.models.calls[0]["config"]
+    assert config.automatic_function_calling.disable is True
+    assert config.tool_config.function_calling_config.mode == "AUTO"
+    assert config.tool_config.function_calling_config.allowed_function_names is None
+    names = [item.name for item in config.tools[0].function_declarations]
+    assert names == ["search_restaurants"]
+    follow_up = client.aio.models.calls[1]["contents"]
+    assert follow_up[0].parts[0].thought_signature == b"thought-sig-1"
+    assert follow_up[0].parts[0].function_call.id == "call-1"
+    response_part = follow_up[1].parts[0].function_response
+    assert response_part.id == "call-1"
+    assert response_part.name == "search_restaurants"
+    assert factory.kwargs["http_options"].retry_options.attempts == 1
+
+
+def test_generate_turn_retries_503_and_keeps_function_calling_disabled(monkeypatch):
+    async def record_sleep(_delay: float) -> None:
+        return None
+
+    monkeypatch.setattr("backend.app.genie.llm.asyncio.sleep", record_sleep)
+    provider, client, _factory = _provider(
+        [
+            genai_errors.ServerError(503, {"error": {"message": "unavailable"}}),
+            _function_call(),
+        ]
+    )
+    declaration = ToolDeclaration(
+        name="search_restaurants",
+        description="Search restaurants",
+        parameters={"type": "object", "properties": {"city": {"type": "string"}}},
+    )
+
+    async def check():
+        turn = await provider.generate_turn(
+            LlmTurnRequest(
+                messages=build_llm_messages(
+                    _conversation(("user", "find dosa")),
+                    max_messages=20,
+                    max_chars=12000,
+                ),
+                tools=(declaration,),
+            )
+        )
+        await provider.aclose()
+        return turn
+
+    turn = _run(check())
+    assert turn.kind == "tool_calls"
+    assert turn.proposals[0].name == "search_restaurants"
+    assert len(client.aio.models.calls) == 2
+    config = client.aio.models.calls[1]["config"]
+    assert config.automatic_function_calling.disable is True
+    assert config.tool_config.function_calling_config.mode == "AUTO"
+
+
+def test_generate_turn_rejects_malformed_and_oversized_call_batches():
+    missing_name = types.GenerateContentResponse(
+        candidates=[
+            types.Candidate(
+                content=types.Content(
+                    role="model",
+                    parts=[types.Part(function_call=types.FunctionCall(args={"city": "Bengaluru"}))],
+                ),
+                finish_reason=types.FinishReason.STOP,
+            )
+        ]
+    )
+    with pytest.raises(GenieLlmOutputError):
+        validate_model_turn(missing_name, model="gemini-4-hydrogen", max_output_chars=4000)
+
+    too_many = types.GenerateContentResponse(
+        candidates=[
+            types.Candidate(
+                content=types.Content(
+                    role="model",
+                    parts=[
+                        types.Part(function_call=types.FunctionCall(name="view_cart", args={}))
+                        for _ in range(4)
+                    ],
+                ),
+                finish_reason=types.FinishReason.STOP,
+            )
+        ]
+    )
+    with pytest.raises(GenieLlmOutputError):
+        validate_model_turn(too_many, model="gemini-4-hydrogen", max_output_chars=4000)
+
+
 def _live_gemini_key() -> str | None:
     try:
         return Settings().gemini_api_key
@@ -610,15 +963,23 @@ def _live_gemini_key() -> str | None:
 
 @pytest.mark.skipif(_live_gemini_key() is None, reason="Live Gemini key is not configured")
 def test_live_gemini_smoke():
+    settings = Settings()
+
     async def check():
-        async with GeminiProvider.from_settings() as provider:
+        async with GeminiProvider(
+            api_key=settings.gemini_api_key,
+            model=settings.gemini_model,
+            timeout_seconds=60,
+            max_output_chars=settings.genie_llm_max_output_chars,
+        ) as provider:
             result = await provider.generate(
                 LlmRequest(
                     messages=build_llm_messages(
                         _conversation(("user", "Reply with the single word pong.")),
                         max_messages=20,
                         max_chars=12000,
-                    )
+                    ),
+                    timeout_seconds=60,
                 )
             )
         assert result.text
@@ -626,5 +987,53 @@ def test_live_gemini_smoke():
         key = _live_gemini_key()
         assert key is not None
         assert key not in result.text
+
+    _run(check())
+
+
+@pytest.mark.skipif(_live_gemini_key() is None, reason="Live Gemini key is not configured")
+def test_live_gemini_function_call_smoke():
+    declaration = ToolDeclaration(
+        name="search_restaurants",
+        description="Search restaurants",
+        parameters={
+            "type": "object",
+            "properties": {"city": {"type": "string"}},
+            "additionalProperties": False,
+        },
+    )
+
+    settings = Settings()
+
+    async def check():
+        async with GeminiProvider(
+            api_key=settings.gemini_api_key,
+            model=settings.gemini_model,
+            timeout_seconds=60,
+            max_output_chars=settings.genie_llm_max_output_chars,
+        ) as provider:
+            turn = await provider.generate_turn(
+                LlmTurnRequest(
+                    messages=build_llm_messages(
+                        _conversation(
+                            ("user", "Search restaurants in Bengaluru using search_restaurants.")
+                        ),
+                        max_messages=20,
+                        max_chars=12000,
+                    ),
+                    tools=(declaration,),
+                    timeout_seconds=60,
+                )
+            )
+        key = _live_gemini_key()
+        assert key is not None
+        assert turn.kind in {"text", "tool_calls"}
+        if turn.kind == "tool_calls":
+            assert turn.proposals
+            assert turn.proposals[0].name == "search_restaurants"
+            assert key not in str(turn.proposals[0].arguments)
+        else:
+            assert turn.text
+            assert key not in turn.text
 
     _run(check())

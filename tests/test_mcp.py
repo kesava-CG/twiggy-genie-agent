@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.app.deps import get_db
 from backend.app.main import create_app
 from backend.app.services.dataset_loader import load_dataset
-from tests.conftest import TEST_JWT_SECRET, _clear_commerce_data
+from tests.conftest import TEST_JWT_SECRET, _clear_commerce_data, _RepeatFakeLlm
 
 _LIVE_APPS: dict[str, object] = {}
 
@@ -79,6 +79,7 @@ def live_base(engine, dataset_dir) -> Iterator[str]:
 
     app = create_app()
     app.dependency_overrides[get_db] = override_db
+    app.state.genie_llm = _RepeatFakeLlm()
     port = _free_port()
     _LIVE_APPS[f"http://127.0.0.1:{port}"] = app
     config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning")

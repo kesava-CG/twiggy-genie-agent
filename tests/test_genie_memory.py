@@ -73,11 +73,14 @@ def test_genie_chat_creates_a_conversation_and_returns_not_ready(client):
     response = _chat(client, headers, "order a masala dosa")
     assert response.status_code == 200
     body = response.json()
-    assert body["status"] == "not_ready"
-    assert body["detail"] == "Genie orchestration is not ready"
+    assert body["status"] == "ok"
+    assert body["detail"] == "Genie replied"
     assert body["state"] == "collecting"
     assert body["conversation_id"]
-    assert body["messages"] == [{"role": "user", "content": "order a masala dosa"}]
+    assert body["messages"] == [
+        {"role": "user", "content": "order a masala dosa"},
+        {"role": "assistant", "content": "Fake Genie reply"},
+    ]
     assert "user_id" not in body
     assert "token" not in response.text.lower()
 
@@ -102,7 +105,9 @@ def test_genie_chat_keeps_message_history_for_the_owner(client):
     assert second.json()["conversation_id"] == conversation_id
     assert [item["content"] for item in second.json()["messages"]] == [
         "find a dosa place",
+        "Fake Genie reply",
         "make it two",
+        "Fake Genie reply",
     ]
 
 
@@ -121,7 +126,9 @@ def test_genie_chat_rejects_another_users_conversation(client):
     assert owner_again.status_code == 200
     assert [item["content"] for item in owner_again.json()["messages"]] == [
         "private order",
+        "Fake Genie reply",
         "still mine",
+        "Fake Genie reply",
     ]
 
 
@@ -161,7 +168,11 @@ def test_genie_history_is_bounded(client):
     _chat(client, headers, "two", conversation_id)
     _chat(client, headers, "three", conversation_id)
     last = _chat(client, headers, "four", conversation_id)
-    assert [item["content"] for item in last.json()["messages"]] == ["two", "three", "four"]
+    stored = store.snapshot(conversation_id)
+    assert stored is not None
+    assert len(stored.messages) <= 3
+    assert last.json()["messages"][-1] == {"role": "assistant", "content": "Fake Genie reply"}
+    assert any(item["content"] == "four" for item in last.json()["messages"])
 
 
 def test_genie_conversation_updates_are_serialized(client):
@@ -181,8 +192,11 @@ def test_genie_conversation_updates_are_serialized(client):
     assert stored is not None
     contents = [message.content for message in stored.messages]
     assert contents[0] == "start"
-    assert sorted(contents[1:]) == [f"msg-{index}" for index in range(8)]
-    assert len(contents) == 9
+    assert contents[1] == "Fake Genie reply"
+    user_messages = [item for item in contents if item.startswith("msg-")]
+    assert sorted(user_messages) == [f"msg-{index}" for index in range(8)]
+    assert contents.count("Fake Genie reply") == 9
+    assert len(contents) == 18
 
 
 def test_cart_change_invalidates_stored_confirmation(client):
@@ -226,7 +240,7 @@ def test_genie_chat_retry_with_same_idempotency_key_does_not_duplicate(client):
     conversation_id = first.json()["conversation_id"]
     stored = client.app.state.genie_store.snapshot(conversation_id)
     assert stored is not None
-    assert [message.content for message in stored.messages] == ["hello"]
+    assert [message.content for message in stored.messages] == ["hello", "Fake Genie reply"]
 
 
 def test_genie_chat_new_message_needs_a_new_idempotency_key(client):
@@ -245,7 +259,9 @@ def test_genie_chat_new_message_needs_a_new_idempotency_key(client):
     assert second.status_code == 200
     assert [item["content"] for item in second.json()["messages"]] == [
         "hello",
+        "Fake Genie reply",
         "a different message",
+        "Fake Genie reply",
     ]
 
 
@@ -257,7 +273,10 @@ def test_genie_idempotency_keys_are_bound_to_the_authenticated_user(client):
     assert owner_chat.status_code == 200
     assert stranger_chat.status_code == 200
     assert owner_chat.json()["conversation_id"] != stranger_chat.json()["conversation_id"]
-    assert stranger_chat.json()["messages"] == [{"role": "user", "content": "stranger message"}]
+    assert stranger_chat.json()["messages"] == [
+        {"role": "user", "content": "stranger message"},
+        {"role": "assistant", "content": "Fake Genie reply"},
+    ]
 
 
 def test_expired_idempotency_record_is_cleaned_up_and_treated_as_new(client):
@@ -279,14 +298,17 @@ def test_expired_idempotency_record_is_cleaned_up_and_treated_as_new(client):
     retry = _chat(client, headers, "hello", idempotency_key="expire-key-01")
     assert retry.status_code == 200
     assert retry.json()["conversation_id"] != original_id
-    assert retry.json()["messages"] == [{"role": "user", "content": "hello"}]
+    assert retry.json()["messages"] == [
+        {"role": "user", "content": "hello"},
+        {"role": "assistant", "content": "Fake Genie reply"},
+    ]
 
     original = client.app.state.genie_store.snapshot(original_id)
     assert original is not None
-    assert [message.content for message in original.messages] == ["hello"]
+    assert [message.content for message in original.messages] == ["hello", "Fake Genie reply"]
     created = client.app.state.genie_store.snapshot(retry.json()["conversation_id"])
     assert created is not None
-    assert [message.content for message in created.messages] == ["hello"]
+    assert [message.content for message in created.messages] == ["hello", "Fake Genie reply"]
     with store._guard:
         remaining = store._records.get(record_key)
         assert remaining is not None
@@ -306,7 +328,10 @@ def test_concurrent_duplicate_idempotency_keys_append_once(client):
     assert len(conversation_ids) == 1
     stored = client.app.state.genie_store.snapshot(conversation_ids.pop())
     assert stored is not None
-    assert [message.content for message in stored.messages] == ["retry me"]
+    assert [message.content for message in stored.messages] == [
+        "retry me",
+        "Fake Genie reply",
+    ]
 
 
 def test_successful_cart_mutations_invalidate_confirmations(client):

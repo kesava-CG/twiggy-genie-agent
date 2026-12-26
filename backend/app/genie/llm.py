@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import random
 import time
 from dataclasses import dataclass
 from typing import Any, Protocol, Self
@@ -30,13 +31,20 @@ from backend.app.genie.llm_errors import (
     GenieLlmTimeoutError,
     GenieLlmUnavailableError,
 )
+from backend.app.genie.llm_tools import (
+    MAX_PROPOSALS_PER_TURN,
+    LlmTurnRequest,
+    LlmTurnResult,
+    ToolProposal,
+)
 from backend.app.genie.memory import Conversation
 from backend.app.redact import redact
 
 logger = logging.getLogger("twiggy")
 
-MAX_LLM_ATTEMPTS = 2
-_RETRY_BACKOFF_SECONDS = 0.1
+MAX_LLM_ATTEMPTS = 3
+_RETRY_BACKOFF_BASE_SECONDS = 1.0
+_RETRY_BACKOFF_MAX_SECONDS = 8.0
 _RETRYABLE_STATUS = {408, 429, 500, 502, 503, 504, 529}
 _TIMEOUT_TYPES = (
     TimeoutError,
@@ -99,6 +107,9 @@ class LlmProvider(Protocol):
 
     async def generate(self, request: LlmRequest) -> LlmResult:
         """Return validated model text for one bounded request."""
+
+    async def generate_turn(self, request: LlmTurnRequest) -> LlmTurnResult:
+        """Return validated text or typed tool-call proposals."""
 
     async def aclose(self) -> None:
         """Release provider resources. Safe to call more than once."""
@@ -172,36 +183,49 @@ class GeminiProvider:
         await self.aclose()
 
     async def generate(self, request: LlmRequest) -> LlmResult:
+        model = request.model or self._model
+        response = await self._invoke(
+            timeout_seconds=request.timeout_seconds,
+            call=lambda: self._generate_once(request, model),
+        )
+        return validate_model_response(
+            response,
+            model=model,
+            max_output_chars=self._max_output_chars,
+        )
+
+    async def generate_turn(self, request: LlmTurnRequest) -> LlmTurnResult:
+        model = request.model or self._model
+        response = await self._invoke(
+            timeout_seconds=request.timeout_seconds,
+            call=lambda: self._generate_turn_once(request, model),
+        )
+        return validate_model_turn(
+            response,
+            model=model,
+            max_output_chars=self._max_output_chars,
+        )
+
+    async def _invoke(self, *, timeout_seconds: float | None, call: Any) -> Any:
         if self._closed:
             raise GenieLlmUnavailableError(_UNAVAILABLE)
-        timeout = (
-            request.timeout_seconds
-            if request.timeout_seconds is not None
-            else self._timeout_seconds
-        )
-        model = request.model or self._model
+        timeout = timeout_seconds if timeout_seconds is not None else self._timeout_seconds
         deadline = time.monotonic() + timeout
         last_error: GenieLlmError | None = None
+        last_failure: BaseException | None = None
         for attempt in range(1, MAX_LLM_ATTEMPTS + 1):
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise GenieLlmTimeoutError(_TIMEOUT)
             try:
-                response = await asyncio.wait_for(
-                    self._generate_once(request, model),
-                    timeout=remaining,
-                )
-                return validate_model_response(
-                    response,
-                    model=model,
-                    max_output_chars=self._max_output_chars,
-                )
+                return await asyncio.wait_for(call(), timeout=remaining)
             except asyncio.CancelledError:
                 raise
             except TimeoutError as exc:
                 logger.error("Gemini request failed: %s", type(exc).__name__)
                 raise GenieLlmTimeoutError(_TIMEOUT) from None
             except _PROVIDER_FAILURES as exc:
+                last_failure = exc
                 last_error = _map_provider_error(exc)
                 logger.error("Gemini request failed: %s", type(exc).__name__)
                 if not _is_retryable(exc, last_error):
@@ -211,7 +235,7 @@ class GeminiProvider:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise GenieLlmTimeoutError(_TIMEOUT)
-            await asyncio.sleep(min(_RETRY_BACKOFF_SECONDS, remaining))
+            await asyncio.sleep(min(_retry_delay_seconds(attempt, last_failure), remaining))
         if last_error is not None:
             raise last_error
         raise GenieLlmUnavailableError(_UNAVAILABLE)
@@ -250,6 +274,32 @@ class GeminiProvider:
             config=config,
         )
 
+    async def _generate_turn_once(self, request: LlmTurnRequest, model: str) -> Any:
+        contents = _turn_contents(request)
+        declarations = [
+            types.FunctionDeclaration(
+                name=tool.name,
+                description=tool.description,
+                parameters_json_schema=tool.parameters,
+            )
+            for tool in request.tools
+        ]
+        config = types.GenerateContentConfig(
+            system_instruction=request.system_instruction,
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+            tools=[types.Tool(function_declarations=declarations)] if declarations else None,
+            tool_config=types.ToolConfig(
+                function_calling_config=types.FunctionCallingConfig(mode="AUTO")
+            )
+            if declarations
+            else None,
+        )
+        return await self._client.aio.models.generate_content(
+            model=model,
+            contents=contents,
+            config=config,
+        )
+
 
 def validate_model_response(
     response: Any,
@@ -281,6 +331,113 @@ def validate_model_response(
     if len(cleaned) > max_output_chars:
         raise GenieLlmOutputError(_OUTPUT)
     return LlmResult(text=cleaned, model=model, finish_reason=finish_reason)
+
+
+def validate_model_turn(
+    response: Any,
+    *,
+    model: str,
+    max_output_chars: int,
+) -> LlmTurnResult:
+    """Accept either a final text reply or typed tool-call proposals."""
+    feedback = getattr(response, "prompt_feedback", None)
+    if feedback is not None and getattr(feedback, "block_reason", None):
+        raise GenieLlmOutputError(_OUTPUT)
+    candidates = getattr(response, "candidates", None) or []
+    if not candidates:
+        raise GenieLlmOutputError(_OUTPUT)
+    candidate = candidates[0]
+    finish_reason = _finish_reason(candidate)
+    if finish_reason in _BLOCKED_FINISH_REASONS:
+        raise GenieLlmOutputError(_OUTPUT)
+    content = getattr(candidate, "content", None)
+    proposals = _parse_proposals(response, candidate)
+    if proposals:
+        if len(proposals) > MAX_PROPOSALS_PER_TURN:
+            raise GenieLlmOutputError(_OUTPUT)
+        return LlmTurnResult(
+            kind="tool_calls",
+            model=model,
+            finish_reason=finish_reason or "STOP",
+            proposals=proposals,
+            replay_content=content,
+        )
+    if finish_reason != "STOP":
+        raise GenieLlmOutputError(_OUTPUT)
+    text = getattr(response, "text", None)
+    if not isinstance(text, str):
+        text = _candidate_text(candidate)
+    cleaned = redact(text or "").strip()
+    if not cleaned:
+        raise GenieLlmOutputError(_OUTPUT)
+    if len(cleaned) > max_output_chars:
+        raise GenieLlmOutputError(_OUTPUT)
+    return LlmTurnResult(
+        kind="text",
+        text=cleaned,
+        model=model,
+        finish_reason=finish_reason,
+        replay_content=content,
+    )
+
+
+def _turn_contents(request: LlmTurnRequest) -> list[Any]:
+    if request.replay_contents:
+        contents = list(request.replay_contents)
+    else:
+        contents = [
+            types.Content(
+                role="user" if message.role == "user" else "model",
+                parts=[types.Part.from_text(text=message.content)],
+            )
+            for message in request.messages
+        ]
+    if request.function_responses:
+        contents.append(
+            types.Content(
+                role="user",
+                parts=[
+                    types.Part.from_function_response(
+                        name=item.name,
+                        response=item.response,
+                        id=item.call_id,
+                    )
+                    for item in request.function_responses
+                ],
+            )
+        )
+    return contents
+
+
+def _parse_proposals(response: Any, candidate: Any) -> tuple[ToolProposal, ...]:
+    raw_calls = list(getattr(response, "function_calls", None) or [])
+    if not raw_calls:
+        content = getattr(candidate, "content", None)
+        parts = getattr(content, "parts", None) or []
+        raw_calls = [
+            part.function_call
+            for part in parts
+            if getattr(part, "function_call", None) is not None
+        ]
+    proposals: list[ToolProposal] = []
+    for call in raw_calls:
+        name = getattr(call, "name", None)
+        if not isinstance(name, str) or not name.strip():
+            raise GenieLlmOutputError(_OUTPUT)
+        args = getattr(call, "args", None)
+        if args is None:
+            args = {}
+        if not isinstance(args, dict):
+            raise GenieLlmOutputError(_OUTPUT)
+        call_id = getattr(call, "id", None)
+        proposals.append(
+            ToolProposal(
+                name=name.strip(),
+                arguments=dict(args),
+                call_id=call_id if isinstance(call_id, str) and call_id else None,
+            )
+        )
+    return tuple(proposals)
 
 
 def _finish_reason(candidate: Any) -> str:
@@ -341,3 +498,32 @@ def _is_retryable(exc: BaseException, mapped: GenieLlmError) -> bool:
     return status in _RETRYABLE_STATUS or isinstance(
         mapped, (GenieLlmRateLimitError, GenieLlmUnavailableError)
     )
+
+
+def _retry_after_seconds(exc: BaseException | None) -> float | None:
+    response = getattr(exc, "response", None)
+    headers = getattr(response, "headers", None)
+    if headers is None:
+        return None
+    raw = headers.get("Retry-After")
+    if raw is None:
+        raw = headers.get("retry-after")
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if value < 0:
+        return None
+    return value
+
+
+def _retry_delay_seconds(failed_attempt: int, exc: BaseException | None = None) -> float:
+    """Return a bounded exponential delay with full jitter."""
+    retry_after = _retry_after_seconds(exc)
+    if retry_after is not None:
+        return min(retry_after, _RETRY_BACKOFF_MAX_SECONDS)
+    ceiling = min(
+        _RETRY_BACKOFF_MAX_SECONDS,
+        _RETRY_BACKOFF_BASE_SECONDS * (2 ** (failed_attempt - 1)),
+    )
+    return random.uniform(0, ceiling)

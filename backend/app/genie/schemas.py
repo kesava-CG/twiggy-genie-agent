@@ -30,7 +30,7 @@ class GenieMessageResponse(BaseModel):
 
 class GenieChatResponse(BaseModel):
     conversation_id: str
-    status: Literal["not_ready"]
+    status: Literal["ok", "not_ready"]
     detail: str
     state: ConversationState
     messages: list[GenieMessageResponse]

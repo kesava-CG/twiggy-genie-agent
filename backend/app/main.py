@@ -14,7 +14,10 @@ from backend.app.config import ConfigurationError, get_settings
 from backend.app.errors import CommerceError
 from backend.app.genie.api import router as genie_router
 from backend.app.genie.idempotency import IdempotencyStore
+from backend.app.genie.llm import GeminiProvider
+from backend.app.genie.llm_errors import GenieLlmConfigError
 from backend.app.genie.memory import ConversationStore
+from backend.app.genie.tool_journal import ToolJournal
 from backend.app.mcp_server.server import create_mcp_server
 from backend.app.redact import redact
 
@@ -59,7 +62,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.error("Commerce API configuration is invalid")
         raise
     async with app.state.mcp_server.session_manager.run():
-        yield
+        try:
+            yield
+        finally:
+            llm = getattr(app.state, "genie_llm", None)
+            if llm is not None and hasattr(llm, "aclose"):
+                await llm.aclose()
 
 
 def create_app() -> FastAPI:
@@ -73,6 +81,9 @@ def create_app() -> FastAPI:
         ttl_minutes=settings.genie_idempotency_ttl_minutes,
         max_records=settings.genie_max_idempotency_records,
     )
+    app.state.genie_tool_journal = ToolJournal()
+    app.state.genie_mcp_factory = None
+    app.state.genie_llm = _build_llm_provider(settings.gemini_api_key)
     app.include_router(router)
     app.include_router(genie_router)
     mcp_server = create_mcp_server(app)
@@ -96,6 +107,15 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     return app
+
+
+def _build_llm_provider(api_key: str | None):
+    if api_key:
+        try:
+            return GeminiProvider.from_settings()
+        except GenieLlmConfigError:
+            return None
+    return None
 
 
 app = create_app()

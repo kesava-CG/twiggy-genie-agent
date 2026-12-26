@@ -6,6 +6,8 @@ The menu itself is the full catalogue for that restaurant, including
 diet and allergen fields. Cart and order rules enforce the profile.
 """
 
+from dataclasses import dataclass
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -61,11 +63,7 @@ def search_restaurants(
         if max_price is not None:
             matching = [dish for dish in matching if dish.price <= max_price]
         matching = [dish for dish in matching if dish_allowed_for_diet(profile.diet, dish)]
-        matching = [
-            dish
-            for dish in matching
-            if not (set(profile.allergens) & set(dish.allergens))
-        ]
+        matching = [dish for dish in matching if not (set(profile.allergens) & set(dish.allergens))]
         if not matching:
             continue
         eta = _restaurant_eta(restaurant, matching, origin)
@@ -109,6 +107,42 @@ def get_restaurant(session: Session, user: User, restaurant_id: str) -> Restaura
         price_band=restaurant.price_band,
         eta_minutes=eta,
     )
+
+
+@dataclass(frozen=True)
+class ResolvedDish:
+    """One catalogue dish and the restaurant that owns it."""
+
+    id: str
+    restaurant_id: str
+    name: str
+    veg_type: str
+    jain_friendly: bool
+    allergens: tuple[str, ...]
+    restaurant_open: bool
+
+
+def resolve_dish(session: Session, dish_id: str) -> ResolvedDish | None:
+    """Load a dish by its identifier and verify the owning restaurant exists."""
+    dish = session.get(Dish, dish_id)
+    if dish is None:
+        return None
+    restaurant = session.get(Restaurant, dish.restaurant_id)
+    if restaurant is None or restaurant.id != dish.restaurant_id:
+        return None
+    return ResolvedDish(
+        id=dish.id,
+        restaurant_id=dish.restaurant_id,
+        name=dish.name,
+        veg_type=dish.veg_type,
+        jain_friendly=dish.jain_friendly,
+        allergens=tuple(dish.allergens),
+        restaurant_open=restaurant.is_open,
+    )
+
+
+def dish_belongs_to_restaurant(resolved: ResolvedDish, restaurant_id: str) -> bool:
+    return resolved.restaurant_id == restaurant_id
 
 
 def get_menu(session: Session, restaurant_id: str) -> list[DishResponse]:

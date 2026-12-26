@@ -14,6 +14,7 @@ os.environ["JWT_SECRET"] = TEST_JWT_SECRET
 from backend.app.db import drop_schema, make_engine
 from backend.app.db_safety import require_dedicated_test_database
 from backend.app.deps import get_db
+from backend.app.genie.fake_llm import FakeLlmProvider
 from backend.app.main import create_app
 from backend.app.migrate import prepare_database
 from backend.app.models import (
@@ -28,6 +29,15 @@ from backend.app.models import (
     User,
 )
 from backend.app.services.dataset_loader import load_dataset
+
+
+class _RepeatFakeLlm(FakeLlmProvider):
+    """Keep returning a deterministic assistant reply during chat tests."""
+
+    async def generate_turn(self, request):
+        if not self.turns:
+            self.replies = ["Fake Genie reply"]
+        return await super().generate_turn(request)
 
 
 def _test_database_url() -> str:
@@ -105,6 +115,7 @@ def client(engine, dataset_dir) -> Iterator[TestClient]:
 
     app = create_app()
     app.dependency_overrides[get_db] = override_db
+    app.state.genie_llm = _RepeatFakeLlm()
     with TestClient(app) as test_client:
         yield test_client
 

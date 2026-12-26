@@ -25,7 +25,7 @@ def test_settings_read_database_url_from_environment(monkeypatch):
     assert settings.genie_idempotency_ttl_minutes == 30
     assert settings.genie_max_idempotency_records == 1000
     assert settings.genie_mcp_timeout_seconds == 10
-    assert settings.genie_llm_timeout_seconds == 20
+    assert settings.genie_llm_timeout_seconds == 60
     assert settings.genie_llm_max_context_chars == 12000
     assert settings.genie_llm_max_output_chars == 4000
 
@@ -92,6 +92,24 @@ def test_settings_default_gemini_model_when_unset(monkeypatch):
     assert settings.gemini_api_key is None
     assert settings.gemini_model == DEFAULT_GEMINI_MODEL
     assert settings.gemini_model == "gemini-4-hydrogen"
+
+
+def test_settings_read_gemini_timeout_from_environment(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.setenv("GENIE_LLM_TIMEOUT_SECONDS", "45")
+    settings = Settings(_env_file=None)
+    assert settings.genie_llm_timeout_seconds == 45
+    assert settings.gemini_model == "gemini-4-hydrogen"
+
+
+def test_settings_reject_non_positive_gemini_timeout(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.setenv("GENIE_LLM_TIMEOUT_SECONDS", "0")
+    with pytest.raises(ConfigurationError) as caught:
+        get_settings()
+    assert "genie_llm_timeout_seconds" in str(caught.value)
 
 
 def test_settings_read_gemini_key_and_model_from_environment(monkeypatch):

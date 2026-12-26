@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import secrets
 import threading
 from collections.abc import Callable, Iterator
@@ -61,6 +62,7 @@ class ConversationStore:
         self._guard = threading.Lock()
         self._conversations: dict[str, Conversation] = {}
         self._locks: dict[str, threading.Lock] = {}
+        self._async_locks: dict[str, asyncio.Lock] = {}
 
     def create(self, user_id: str) -> Conversation:
         now = self._clock()
@@ -75,6 +77,7 @@ class ConversationStore:
             self._purge_expired_locked(now)
             self._conversations[conversation.id] = conversation
             self._locks[conversation.id] = threading.Lock()
+            self._async_locks[conversation.id] = asyncio.Lock()
         return deepcopy(conversation)
 
     def get_owned(self, conversation_id: str, user_id: str) -> Conversation:
@@ -107,6 +110,21 @@ class ConversationStore:
         if overflow > 0:
             del conversation.messages[:overflow]
 
+    def apply_ordering_state(
+        self,
+        conversation_id: str,
+        user_id: str,
+        snapshot: Conversation,
+    ) -> None:
+        with self.locked(conversation_id, user_id) as conversation:
+            conversation.state = snapshot.state
+            conversation.confirmation_id = snapshot.confirmation_id
+            conversation.last_preview = deepcopy(snapshot.last_preview)
+            conversation.reconfirmation_required = snapshot.reconfirmation_required
+            conversation.last_order_id = snapshot.last_order_id
+            conversation.pending_clarification = snapshot.pending_clarification
+            conversation.pending_cart_proposal = deepcopy(snapshot.pending_cart_proposal)
+
     def invalidate_confirmation(self, conversation: Conversation) -> None:
         conversation.confirmation_id = None
         conversation.last_preview = None
@@ -121,6 +139,15 @@ class ConversationStore:
             if conversation is None:
                 return None
             return deepcopy(conversation)
+
+    def async_lock_for(self, conversation_id: str, user_id: str) -> asyncio.Lock:
+        with self._guard:
+            self._owned_locked(conversation_id, user_id)
+            lock = self._async_locks.get(conversation_id)
+            if lock is None:
+                lock = asyncio.Lock()
+                self._async_locks[conversation_id] = lock
+            return lock
 
     def _lock_for(self, conversation_id: str, user_id: str) -> threading.Lock:
         with self._guard:
@@ -152,6 +179,7 @@ class ConversationStore:
         for conversation_id in expired:
             self._conversations.pop(conversation_id, None)
             self._locks.pop(conversation_id, None)
+            self._async_locks.pop(conversation_id, None)
 
     def invalidate_confirmations_for_user(self, user_id: str) -> None:
         with self._guard:

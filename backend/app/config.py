@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     genie_idempotency_ttl_minutes: int = 30
     genie_max_idempotency_records: int = 1000
     genie_mcp_timeout_seconds: float = 10
-    genie_llm_timeout_seconds: float = 20
+    genie_llm_timeout_seconds: float = 60
     genie_llm_max_context_chars: int = 12000
     genie_llm_max_output_chars: int = 4000
 
