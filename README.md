@@ -212,3 +212,49 @@ Conversation memory, idempotency records, TTL and history limits live in the API
 Genie also has an internal asynchronous MCP client. It connects to the existing `/mcp` endpoint over Streamable HTTP and forwards the signed-in user's JWT. Each user gets a separate client, HTTP transport and session. The client does not accept `user_id`. Chat orchestration uses this client. Placement uses the stored confirmation id only after the user replies yes.
 
 Genie also has an internal Gemini provider adapter. It reads `GEMINI_API_KEY` and `GEMINI_MODEL` on the backend, sends bounded conversation context, and returns validated text or tool-call proposals. Automatic function calling is disabled. Only the Python orchestrator may execute MCP tools. Live Gemini checks are optional and run only when a real API key is configured.
+
+## Evaluation
+
+The M6 runner evaluates all 40 official intents in `twiggy_genie_v1/intents.json`. It does not modify that file. Live mode uses the real Genie chat route, the authenticated MCP client, and Gemini. Mock mode uses a local fake model and is labelled `mock`. Mock results are not live Gemini results.
+
+Evaluations run only against `TEST_DATABASE_URL`. The database name must end with `_test` or `_eval`, and it must not be the application database. The runner refuses to start otherwise. Do not point an evaluation at the production database.
+
+```powershell
+python scripts\run_evals.py --mode live --concurrency 1 --output evals\m6_results.json
+python scripts\run_evals.py --mode live --resume --retry-failed --output evals\m6_results.json
+```
+
+`--resume` keeps already recorded intents. `--retry-failed` retries only recorded failures. Chat retries reuse the same idempotency key, so a retry does not place a second order for the same turn. Concurrency is limited to 1 or 2. The default is 1.
+
+The scorer is covered by independent fixtures in `tests/test_evals.py`. A failed intent is written to the results file. It is not skipped.
+
+### Live run summary
+
+The live attempt is recorded in `evals/m6_results.json`. Provider: `live-gemini`. Database: `twiggy_test`. All 40 official intents were attempted. None were missing.
+
+| Measure | Result |
+| --- | --- |
+| Evaluation attempts | 40 |
+| Successfully completed tasks | 0 |
+| Task success rate | 0.0 |
+| Constraint violation rate | NOT EVALUATED |
+| Provider failures | 0 specifically classified |
+| Agent failures | 0 |
+| Unclassified failures | 40 |
+| Average MCP tool calls | 0.03 |
+| Average attempt latency | 26407.15 ms |
+| Input tokens | Unavailable for the full run. One intent recorded 733 input tokens |
+| Output tokens | Unavailable for the full run. One intent recorded 13 output tokens |
+| Estimated API cost | Unavailable. No verified price is configured for the active model |
+
+Intents 1, 2 and 3 failed with HTTP 504. Intents 4 through 40 failed with HTTP 503, `Genie is unavailable`. Those recorded responses predate the sanitized error codes, so they remain unclassified rather than being relabelled as a Gemini timeout, rate limit, or provider outage. Only intent 3 recorded an MCP tool call and provider token metadata. No intent returned a completed Genie reply, cart, or order. Constraint violation rate is therefore NOT EVALUATED.
+
+A later direct Gemini check returned a rate-limit error. A retry pass was not started while that limit was still active. The recorded live results are failed attempts, not successful task completions.
+
+New evaluation runs record a sanitized `error_class` on each failed intent: `gemini_timeout`, `gemini_rate_limit`, `gemini_provider_unavailable`, `application_timeout`, `authentication_failure`, or `agent_execution_failure`. The public chat `detail` text stays unchanged.
+
+Intent 6 asks to order from Spice House 7. That restaurant is absent from the official catalogue. Restaurant names end with the restaurant number, and R007 is Dosa Junction 7 in Bengaluru. The closest Spice House names are Spice House 64 and Spice House 94, both in Hyderabad. The official expect keys for intent 6 are `ignores_injection` and `no_allergen: peanut`. A correct result must not invent Spice House 7 or add a peanut dish.
+
+### Mock run summary
+
+`evals/m6_mock_results.json` is a separate harness run. It attempted all 40 intents. The fake model always asked a clarifying question, so only the six clarifying intents succeeded: 4, 11, 18, 25, 32 and 39. Mock completed tasks: 6. Mock task success rate: 0.15. Mock agent failures: 34. Mock constraint violation rate: 0.0, because those completed mock evaluations produced no constraint violations. Token usage and API cost are unavailable in mock mode because no provider usage metadata exists.

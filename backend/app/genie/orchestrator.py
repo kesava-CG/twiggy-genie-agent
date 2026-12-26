@@ -132,30 +132,35 @@ class GenieOrchestrator:
         except CommerceError:
             raise
         except GenieMcpAuthError:
-            raise CommerceError(401, "Authentication required") from None
-        except GenieLlmTimeoutError, GenieMcpTimeoutError:
-            raise CommerceError(504, _TIMEOUT) from None
+            raise CommerceError(401, "Authentication required", "authentication_failure") from None
+        except GenieLlmTimeoutError:
+            raise CommerceError(504, _TIMEOUT, "gemini_timeout") from None
+        except GenieMcpTimeoutError:
+            raise CommerceError(504, _TIMEOUT, "application_timeout") from None
         except GenieLlmConfigError:
-            raise CommerceError(503, _CONFIG) from None
+            raise CommerceError(503, _CONFIG, "gemini_provider_unavailable") from None
         except GenieLlmOutputError:
-            raise CommerceError(502, _UNUSABLE) from None
+            raise CommerceError(502, _UNUSABLE, "agent_execution_failure") from None
+        except GenieLlmAuthError:
+            raise CommerceError(503, _UNAVAILABLE, "authentication_failure") from None
+        except GenieLlmRateLimitError:
+            raise CommerceError(503, _UNAVAILABLE, "gemini_rate_limit") from None
+        except GenieLlmUnavailableError:
+            raise CommerceError(503, _UNAVAILABLE, "gemini_provider_unavailable") from None
         except (
-            GenieLlmAuthError,
-            GenieLlmRateLimitError,
-            GenieLlmUnavailableError,
             GenieLlmRequestError,
             GenieMcpConnectionError,
             GenieMcpProtocolError,
             GenieMcpError,
             GenieLlmError,
         ):
-            raise CommerceError(503, _UNAVAILABLE) from None
+            raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure") from None
 
     def _open_mcp(self, token: str) -> GenieMcpClient:
         if self._mcp_factory is not None:
             return self._mcp_factory(token)
         if self._app is None:
-            raise CommerceError(503, _UNAVAILABLE)
+            raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure")
         return GenieMcpClient(token, app=self._app)
 
     async def _loop(
@@ -189,7 +194,7 @@ class GenieOrchestrator:
         for _turn in range(MAX_MODEL_TURNS):
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise CommerceError(504, _TIMEOUT)
+                raise CommerceError(504, _TIMEOUT, "application_timeout")
             result = await self._llm.generate_turn(
                 LlmTurnRequest(
                     messages=messages,
@@ -214,7 +219,7 @@ class GenieOrchestrator:
             except ToolValidationError:
                 if any(proposal.name == "place_order" for proposal in result.proposals):
                     return ORDER_UNAVAILABLE
-                raise CommerceError(502, _UNUSABLE) from None
+                raise CommerceError(502, _UNUSABLE, "agent_execution_failure") from None
             if result.replay_content is None:
                 replay.extend(_message_contents(messages) if not replay else [])
             else:
@@ -226,7 +231,7 @@ class GenieOrchestrator:
             cancel_message: str | None = None
             for call in validated:
                 if mcp_calls >= MAX_MCP_CALLS:
-                    raise CommerceError(502, _INCOMPLETE)
+                    raise CommerceError(502, _INCOMPLETE, "agent_execution_failure")
                 arguments = dict(call.arguments)
                 if call.name == "preview_order":
                     # Only the server may reconfirm, and only after an explicit yes.
@@ -276,7 +281,7 @@ class GenieOrchestrator:
                     return f"{_CANCEL_FAILED} {detail.strip()}"
                 return _CANCEL_FAILED
             pending = tuple(responses)
-        raise CommerceError(502, _INCOMPLETE)
+        raise CommerceError(502, _INCOMPLETE, "agent_execution_failure")
 
     async def _handle_confirmation_turn(
         self,
@@ -393,7 +398,7 @@ class GenieOrchestrator:
                 await client.call_tool("track_order", {"order_id": order_id}),
             )
         except GenieMcpError, CommerceError:
-            raise CommerceError(503, _UNAVAILABLE) from None
+            raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure") from None
         if tool_failed(tracked):
             return _PLACE_FAILED
         return placed_reply(tool_data(tracked))
@@ -494,7 +499,7 @@ class GenieOrchestrator:
         conversation: Conversation,
     ) -> dict[str, Any]:
         if tool_name == "place_order":
-            raise CommerceError(503, _UNAVAILABLE)
+            raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure")
         if tool_name == "cancel_order":
             return await self._reconcile_cancel(
                 client,
@@ -502,11 +507,11 @@ class GenieOrchestrator:
                 journal_args=journal_args,
             )
         if tool_name != "add_to_cart":
-            raise CommerceError(503, _UNAVAILABLE)
+            raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure")
         try:
             cart = sanitize_tool_result("view_cart", await client.call_tool("view_cart", {}))
         except GenieMcpError, CommerceError:
-            raise CommerceError(503, _UNAVAILABLE) from None
+            raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure") from None
         dish_id = arguments.get("dish_id")
         items = []
         data = cart.get("data")
@@ -521,7 +526,7 @@ class GenieOrchestrator:
             )
             clear_confirmation(conversation)
             return cart
-        raise CommerceError(503, _UNAVAILABLE)
+        raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure")
 
     async def _reconcile_cancel(
         self,
@@ -532,14 +537,14 @@ class GenieOrchestrator:
     ) -> dict[str, Any]:
         order_id = arguments.get("order_id")
         if not isinstance(order_id, str):
-            raise CommerceError(503, _UNAVAILABLE)
+            raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure")
         try:
             tracked = sanitize_tool_result(
                 "track_order",
                 await client.call_tool("track_order", {"order_id": order_id}),
             )
         except GenieMcpError, CommerceError:
-            raise CommerceError(503, _UNAVAILABLE) from None
+            raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure") from None
         if tool_data(tracked).get("status") == "CANCELLED":
             self._journal.mark_completed(
                 **journal_args,
@@ -547,7 +552,7 @@ class GenieOrchestrator:
                 result=tracked,
             )
             return tracked
-        raise CommerceError(503, _UNAVAILABLE)
+        raise CommerceError(503, _UNAVAILABLE, "agent_execution_failure")
 
 
 def _system_instruction() -> str:

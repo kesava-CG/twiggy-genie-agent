@@ -95,7 +95,10 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(CommerceError)
     async def commerce_error_handler(_request: Request, exc: CommerceError) -> JSONResponse:
-        return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+        content = {"detail": exc.detail}
+        if exc.code:
+            content["code"] = exc.code
+        return JSONResponse(status_code=exc.status_code, content=content)
 
     @app.exception_handler(Exception)
     async def unhandled_error_handler(_request: Request, exc: Exception) -> JSONResponse:

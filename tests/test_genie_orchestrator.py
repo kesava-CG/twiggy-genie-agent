@@ -5,7 +5,11 @@ from itertools import count
 import pytest
 
 from backend.app.genie.fake_llm import FakeLlmProvider
-from backend.app.genie.llm_errors import GenieLlmTimeoutError
+from backend.app.genie.llm_errors import (
+    GenieLlmRateLimitError,
+    GenieLlmTimeoutError,
+    GenieLlmUnavailableError,
+)
 from backend.app.genie.llm_tools import ToolProposal
 from backend.app.genie.mcp_client import GenieMcpClient
 from backend.app.genie.mcp_errors import GenieMcpConnectionError
@@ -186,7 +190,10 @@ def test_unsupported_live_schema_executes_zero_mcp_tools(client, monkeypatch, fi
     _use_llm(client, FakeLlmProvider(turns=[(_ADD_DOSA, search)]))
     response = _chat(client, headers, "add a dosa and search Bengaluru")
     assert response.status_code == 502
-    assert response.json() == {"detail": "Genie returned an unusable response"}
+    assert response.json() == {
+        "detail": "Genie returned an unusable response",
+        "code": "agent_execution_failure",
+    }
     assert executed == []
     assert _cart_items(client, headers) == []
 
@@ -203,7 +210,10 @@ def test_non_finite_number_executes_zero_mcp_tools(client, monkeypatch):
         _use_llm(client, FakeLlmProvider(turns=[(_ADD_DOSA, search)]))
         response = _chat(client, headers, "add a dosa and find well rated restaurants")
         assert response.status_code == 502
-        assert response.json() == {"detail": "Genie returned an unusable response"}
+        assert response.json() == {
+            "detail": "Genie returned an unusable response",
+            "code": "agent_execution_failure",
+        }
     assert executed == []
     assert _cart_items(client, headers) == []
 
@@ -316,7 +326,19 @@ def test_gemini_timeout_and_mcp_failure_are_safe(client):
     timed_out = _chat(client, headers, "hello")
     assert timed_out.status_code == 504
     assert timed_out.json()["detail"] == "Genie request timed out"
+    assert timed_out.json()["code"] == "gemini_timeout"
     assert "test-only" not in timed_out.text
+
+    _use_llm(client, FakeLlmProvider(error=GenieLlmRateLimitError("rate limited")))
+    limited = _chat(client, headers, "hello rate limit")
+    assert limited.status_code == 503
+    assert limited.json()["detail"] == "Genie is unavailable"
+    assert limited.json()["code"] == "gemini_rate_limit"
+
+    _use_llm(client, FakeLlmProvider(error=GenieLlmUnavailableError("unavailable")))
+    unavailable = _chat(client, headers, "hello unavailable")
+    assert unavailable.status_code == 503
+    assert unavailable.json()["code"] == "gemini_provider_unavailable"
 
     def failing_factory(_token: str):
         raise GenieMcpConnectionError("MCP connection failed")
@@ -326,6 +348,7 @@ def test_gemini_timeout_and_mcp_failure_are_safe(client):
     failed = _chat(client, headers, "hello again")
     assert failed.status_code == 503
     assert failed.json()["detail"] == "Genie is unavailable"
+    assert failed.json()["code"] == "agent_execution_failure"
     client.app.state.genie_mcp_factory = None
 
 
@@ -341,6 +364,7 @@ def test_iteration_bound_stops_the_loop(client):
     response = _chat(client, headers, "keep checking the cart")
     assert response.status_code == 502
     assert response.json()["detail"] == "Genie could not complete the request"
+    assert response.json()["code"] == "agent_execution_failure"
 
 
 def test_two_users_remain_isolated(client):

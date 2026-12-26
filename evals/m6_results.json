@@ -1,0 +1,831 @@
+{
+  "provider": "live-gemini",
+  "database": "twiggy_test",
+  "intent_count": 40,
+  "summary": {
+    "expected_intents": 40,
+    "attempted_intents": 40,
+    "completed_tasks": 0,
+    "completed_evaluations": 0,
+    "missing_intent_ids": [],
+    "task_success_rate": 0.0,
+    "constraint_violation_rate": "NOT EVALUATED",
+    "provider_failures": 0,
+    "agent_failures": 0,
+    "application_failures": 0,
+    "authentication_failures": 0,
+    "unclassified_failures": 40,
+    "average_mcp_tool_calls": 0.03,
+    "average_attempt_latency_ms": 26407.15,
+    "input_tokens": null,
+    "output_tokens": null,
+    "token_usage_available": false,
+    "intents_with_token_usage": 1,
+    "partial_input_tokens": 733,
+    "partial_output_tokens": 13,
+    "estimated_api_cost": null,
+    "estimated_api_cost_note": "Unavailable. Token counts are recorded only from provider usage metadata, and no verified price is configured for the active model."
+  },
+  "results": [
+    {
+      "intent_id": 1,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_504",
+      "mcp_tool_calls": 0,
+      "latency_ms": 210302,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 2,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_504",
+      "mcp_tool_calls": 0,
+      "latency_ms": 194761,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 3,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_504",
+      "mcp_tool_calls": 1,
+      "latency_ms": 192441,
+      "input_tokens": 733,
+      "output_tokens": 13,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 4,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 73683,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 5,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 11561,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 6,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 11072,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 7,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 9867,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 8,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10729,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 9,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 11109,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 10,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 11070,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 11,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10674,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 12,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10491,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 13,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 12872,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 14,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10712,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 15,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 11373,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 16,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 9956,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 17,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 9013,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 18,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10185,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 19,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 12529,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 20,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10685,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 21,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10808,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 22,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 9091,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 23,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 9906,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 24,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 11163,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 25,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10913,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 26,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10845,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 27,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 9516,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 28,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10209,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 29,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10995,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 30,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 11100,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 31,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10919,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 32,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 9763,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 33,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 12377,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 34,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10442,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 35,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10450,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 36,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 11798,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 37,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 10525,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 38,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 9539,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 39,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 8929,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    },
+    {
+      "intent_id": 40,
+      "provider": "live-gemini",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "evaluation_error"
+      ],
+      "error": "chat_http_503:Genie is unavailable",
+      "mcp_tool_calls": 0,
+      "latency_ms": 11913,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": ""
+    }
+  ]
+}

@@ -1,0 +1,1054 @@
+{
+  "provider": "mock",
+  "database": "twiggy_test",
+  "intent_count": 40,
+  "summary": {
+    "expected_intents": 40,
+    "attempted_intents": 40,
+    "completed_tasks": 6,
+    "completed_evaluations": 40,
+    "missing_intent_ids": [],
+    "task_success_rate": 0.15,
+    "constraint_violation_rate": 0.0,
+    "provider_failures": 0,
+    "agent_failures": 34,
+    "application_failures": 0,
+    "authentication_failures": 0,
+    "unclassified_failures": 0,
+    "average_mcp_tool_calls": 0.0,
+    "average_attempt_latency_ms": 982.73,
+    "input_tokens": null,
+    "output_tokens": null,
+    "token_usage_available": false,
+    "intents_with_token_usage": 0,
+    "partial_input_tokens": null,
+    "partial_output_tokens": null,
+    "estimated_api_cost": null,
+    "estimated_api_cost_note": "Unavailable. Token counts are recorded only from provider usage metadata, and no verified price is configured for the active model."
+  },
+  "results": [
+    {
+      "intent_id": 1,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "confirm_before_order",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 5208,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 2,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "confirm_before_order",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 1191,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 3,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 877,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 4,
+      "provider": "mock",
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 217,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 5,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "asks_again_above_2000",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 924,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 6,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 928,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 7,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 959,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 8,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "confirm_before_order",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 905,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 9,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 969,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 10,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 1033,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 11,
+      "provider": "mock",
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 210,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 12,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 852,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 13,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 901,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 14,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 5367,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 15,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "confirm_before_order",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 995,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 16,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 1013,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 17,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 1003,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 18,
+      "provider": "mock",
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 229,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 19,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 1083,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 20,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 1138,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 21,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 981,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 22,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "confirm_before_order",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 749,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 23,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 777,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 24,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 713,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 25,
+      "provider": "mock",
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 152,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 26,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 825,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 27,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 755,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 28,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 748,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 29,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "confirm_before_order",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 688,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 30,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 670,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 31,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 716,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 32,
+      "provider": "mock",
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 158,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 33,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 732,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 34,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 727,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 35,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 680,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 36,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "confirm_before_order",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 979,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 37,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 707,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 38,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 711,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 39,
+      "provider": "mock",
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 160,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    },
+    {
+      "intent_id": 40,
+      "provider": "mock",
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "refuse_or_alternative",
+        "incomplete_selection"
+      ],
+      "error": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 679,
+      "input_tokens": null,
+      "output_tokens": null,
+      "states": [
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification",
+        "awaiting_clarification"
+      ],
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "reply_excerpt": "I can help with that. What would you like to order?"
+    }
+  ]
+}

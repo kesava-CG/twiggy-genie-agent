@@ -64,3 +64,5 @@ class LlmTurnResult:
     text: str = ""
     proposals: tuple[ToolProposal, ...] = ()
     replay_content: Any = field(default=None, repr=False, compare=False)
+    input_tokens: int | None = None
+    output_tokens: int | None = None

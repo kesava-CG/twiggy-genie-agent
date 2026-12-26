@@ -6,7 +6,7 @@ import asyncio
 import logging
 import random
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Protocol, Self
 
 import httpx
@@ -200,11 +200,13 @@ class GeminiProvider:
             timeout_seconds=request.timeout_seconds,
             call=lambda: self._generate_turn_once(request, model),
         )
-        return validate_model_turn(
+        result = validate_model_turn(
             response,
             model=model,
             max_output_chars=self._max_output_chars,
         )
+        input_tokens, output_tokens = read_usage_tokens(response)
+        return replace(result, input_tokens=input_tokens, output_tokens=output_tokens)
 
     async def _invoke(self, *, timeout_seconds: float | None, call: Any) -> Any:
         if self._closed:
@@ -527,3 +529,26 @@ def _retry_delay_seconds(failed_attempt: int, exc: BaseException | None = None) 
         _RETRY_BACKOFF_BASE_SECONDS * (2 ** (failed_attempt - 1)),
     )
     return random.uniform(0, ceiling)
+
+
+def read_usage_tokens(response: Any) -> tuple[int | None, int | None]:
+    """Return provider input and output token counts when the response includes them."""
+    metadata = getattr(response, "usage_metadata", None)
+    if metadata is None:
+        return None, None
+    prompt = getattr(metadata, "prompt_token_count", None)
+    tool_prompt = getattr(metadata, "tool_use_prompt_token_count", None)
+    output = getattr(metadata, "candidates_token_count", None)
+    input_tokens = _token_count(prompt)
+    extra = _token_count(tool_prompt)
+    if input_tokens is not None and extra is not None:
+        input_tokens += extra
+    elif input_tokens is None:
+        input_tokens = extra
+    return input_tokens, _token_count(output)
+
+
+def _token_count(value: object) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        return None
+    return value
