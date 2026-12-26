@@ -826,6 +826,45 @@ def test_generate_turn_returns_typed_proposals_and_keeps_replay_content():
     assert turn.replay_content.parts[0].thought_signature == b"thought-sig-1"
 
 
+def test_generate_turn_accepts_provider_neutral_replay():
+    provider, client, _factory = _provider([_success("Found dosa places.")])
+    declaration = ToolDeclaration(
+        name="search_restaurants",
+        description="Search restaurants",
+        parameters={"type": "object", "properties": {"city": {"type": "string"}}},
+    )
+
+    async def check():
+        turn = await provider.generate_turn(
+            LlmTurnRequest(
+                messages=(),
+                tools=(declaration,),
+                replay_contents=(
+                    {"role": "user", "content": "find dosa"},
+                    {"role": "assistant", "content": "searching"},
+                    {
+                        "role": "tool_results",
+                        "results": [
+                            {
+                                "name": "search_restaurants",
+                                "call_id": "call-1",
+                                "response": {"data": [{"id": "R001"}]},
+                            }
+                        ],
+                    },
+                ),
+            )
+        )
+        await provider.aclose()
+        return turn
+
+    turn = _run(check())
+    assert turn.text == "Found dosa places."
+    contents = client.aio.models.calls[0]["contents"]
+    assert [content.role for content in contents] == ["user", "model", "user"]
+    assert contents[2].parts[0].function_response.name == "search_restaurants"
+
+
 def test_generate_turn_sends_allowlisted_tools_with_auto_mode_and_disabled_afc():
     provider, client, factory = _provider([_function_call(), _success("Found dosa places.")])
     declaration = ToolDeclaration(

@@ -344,6 +344,54 @@ def test_one_confirmation_places_only_one_order_under_concurrency(client, engine
         session.close()
 
 
+def test_order_history_lists_only_the_signed_in_users_orders(client):
+    owner = _register(client, "history-owner@example.com", budget=5000)
+    stranger = _register(client, "history-stranger@example.com", budget=5000)
+
+    unauthenticated = client.get("/api/orders")
+    assert unauthenticated.status_code == 401
+
+    empty = client.get("/api/orders", headers=owner)
+    assert empty.status_code == 200
+    assert empty.json() == []
+
+    client.post("/api/cart/items", headers=owner, json={"dish_id": "D0001", "quantity": 1})
+    preview = client.post("/api/orders/preview", headers=owner, json={})
+    placed = client.post(
+        "/api/orders",
+        headers=owner,
+        json={"confirmation_id": preview.json()["confirmation_id"]},
+    )
+    assert placed.status_code == 200
+    order_id = placed.json()["id"]
+
+    history = client.get("/api/orders", headers=owner)
+    assert history.status_code == 200
+    assert [item["id"] for item in history.json()] == [order_id]
+    assert history.json()[0]["status"] == "PLACED"
+
+    stranger_history = client.get("/api/orders", headers=stranger)
+    assert stranger_history.status_code == 200
+    assert stranger_history.json() == []
+    hidden = client.get(f"/api/orders/{order_id}", headers=stranger)
+    assert hidden.status_code == 404
+
+
+def test_profile_null_budget_does_not_clear_the_stored_budget(client):
+    headers = _register(client, "budget-null@example.com", budget=500)
+    cleared = client.put("/api/profile", headers=headers, json={"budget": None})
+    assert cleared.status_code == 200
+    assert cleared.json()["budget"] == 500
+
+    unchanged = client.put("/api/profile", headers=headers, json={"diet": "veg"})
+    assert unchanged.status_code == 200
+    assert unchanged.json()["budget"] == 500
+
+    updated = client.put("/api/profile", headers=headers, json={"budget": 250})
+    assert updated.status_code == 200
+    assert updated.json()["budget"] == 250
+
+
 def test_tracking_status_and_cancellation(client, engine):
     headers = _register(client, "track@example.com", budget=5000)
     client.post("/api/cart/items", headers=headers, json={"dish_id": "D0001", "quantity": 1})

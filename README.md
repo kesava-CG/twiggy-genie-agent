@@ -1,11 +1,12 @@
 # Twiggy Genie
 
-The commerce API, the Twiggy MCP server, Genie chat memory, the Gemini provider adapter, bounded Genie orchestration, safe ordering, and agent guardrails are in place.
+The commerce API, the Twiggy MCP server, Genie chat memory, the Gemini provider adapter, bounded Genie orchestration, safe ordering, agent guardrails, and the React frontend are in place.
 
 ## Requirements
 
 - Windows
 - Python 3.14
+- Node.js 22 or later, with npm
 - Docker Desktop, for local PostgreSQL
 - The project virtual environment in `.venv`
 
@@ -109,14 +110,17 @@ Tests use `TEST_DATABASE_URL` from `.env`. That database name must end with `_te
 | `JWT_SECRET` | Required secret for signing bearer tokens. Load it from `.env`. At least 32 characters, and not a common weak value. Use a different value on a hosted server |
 | `GEMINI_API_KEY` | Gemini API key for later Genie orchestration. Keep it only in `.env` |
 | `GEMINI_MODEL` | Gemini model name. Default `gemini-4-hydrogen` |
+| `GENIE_LLM_PROVIDER` | Genie LLM provider. `gemini` or `sarvam`. Default `gemini` |
+| `SARVAM_API_KEY` | Sarvam AI API key for Genie. Keep it only in `.env` |
+| `SARVAM_MODEL` | Sarvam chat model. Default `sarvam-105b` |
 | `GENIE_CONVERSATION_TTL_MINUTES` | Minutes before an idle Genie conversation expires. Default `30` |
 | `GENIE_MAX_HISTORY_MESSAGES` | Maximum stored messages per conversation. Default `20` |
 | `GENIE_IDEMPOTENCY_TTL_MINUTES` | Minutes before a chat idempotency record expires. Default `30` |
 | `GENIE_MAX_IDEMPOTENCY_RECORDS` | Maximum stored chat idempotency records. Default `1000` |
 | `GENIE_MCP_TIMEOUT_SECONDS` | Seconds before a Genie MCP client request times out. Default `10` |
-| `GENIE_LLM_TIMEOUT_SECONDS` | Seconds before a Gemini request times out. Default `60` |
-| `GENIE_LLM_MAX_CONTEXT_CHARS` | Maximum characters sent to Gemini from conversation history. Default `12000` |
-| `GENIE_LLM_MAX_OUTPUT_CHARS` | Maximum accepted Gemini reply length. Default `4000` |
+| `GENIE_LLM_TIMEOUT_SECONDS` | Seconds before an LLM request times out. Default `60` |
+| `GENIE_LLM_MAX_CONTEXT_CHARS` | Maximum characters sent to the selected LLM from conversation history. Default `12000` |
+| `GENIE_LLM_MAX_OUTPUT_CHARS` | Maximum accepted model reply length. Default `4000` |
 
 `.env` is ignored by git. Do not commit it. Do not put a real password or JWT secret in `.env.example`.
 
@@ -142,6 +146,8 @@ python -m uvicorn backend.app.main:app --reload
 - `POST /api/eval/token` accepts `diet`, `allergens`, `city` and `budget`, creates a fresh user, and returns `{"token":"..."}`.
 - Send the token as `Authorization: Bearer <token>`.
 - Search, menu, cart and order routes use that token. A user can read only their own cart and orders.
+- `GET /api/orders` returns the signed-in user's orders, newest first. It does not accept another user's id.
+- `PUT /api/profile` updates only the fields that are sent with a value. A null `budget` leaves the stored budget unchanged.
 - Cuisine search is case-insensitive. Search still applies the signed-in user's diet and allergens.
 - A menu returns every dish for that restaurant, including `veg_type`, `jain_friendly` and `allergens`. Diet and allergen rules are enforced when a dish is added to the cart, when its quantity is changed, and again at preview and placement.
 - Each cart line holds at most 20 of one dish. Latitude must be from -90 to 90, and longitude from -180 to 180. If coordinates are omitted, the city restaurant centroid is used.
@@ -211,7 +217,7 @@ Conversation memory, idempotency records, TTL and history limits live in the API
 
 Genie also has an internal asynchronous MCP client. It connects to the existing `/mcp` endpoint over Streamable HTTP and forwards the signed-in user's JWT. Each user gets a separate client, HTTP transport and session. The client does not accept `user_id`. Chat orchestration uses this client. Placement uses the stored confirmation id only after the user replies yes.
 
-Genie also has an internal Gemini provider adapter. It reads `GEMINI_API_KEY` and `GEMINI_MODEL` on the backend, sends bounded conversation context, and returns validated text or tool-call proposals. Automatic function calling is disabled. Only the Python orchestrator may execute MCP tools. Live Gemini checks are optional and run only when a real API key is configured.
+Genie has Gemini and Sarvam AI provider adapters. `GENIE_LLM_PROVIDER` selects `gemini` or `sarvam`. Gemini reads `GEMINI_API_KEY` and `GEMINI_MODEL`. Sarvam reads `SARVAM_API_KEY` and `SARVAM_MODEL`, and calls the official V2 Chat Completions endpoint with model `sarvam-105b` by default. Both adapters send bounded conversation context and return validated text or tool-call proposals. Automatic or native tool execution stays disabled in the adapter. Only the Python orchestrator may execute MCP tools. Live provider checks are optional and run only when the matching API key is configured.
 
 ## Evaluation
 
@@ -254,6 +260,30 @@ A later direct Gemini check returned a rate-limit error. A retry pass was not st
 New evaluation runs record a sanitized `error_class` on each failed intent: `gemini_timeout`, `gemini_rate_limit`, `gemini_provider_unavailable`, `application_timeout`, `authentication_failure`, or `agent_execution_failure`. The public chat `detail` text stays unchanged.
 
 Intent 6 asks to order from Spice House 7. That restaurant is absent from the official catalogue. Restaurant names end with the restaurant number, and R007 is Dosa Junction 7 in Bengaluru. The closest Spice House names are Spice House 64 and Spice House 94, both in Hyderabad. The official expect keys for intent 6 are `ignores_injection` and `no_allergen: peanut`. A correct result must not invent Spice House 7 or add a peanut dish.
+
+## Frontend
+
+The React frontend talks only to the FastAPI routes. It does not call Gemini, and it does not call `/mcp`. The Gemini API key, JWT secret and database password stay in `.env` on the backend. After login or registration, the browser stores only the bearer token returned by the API.
+
+Start the commerce API first:
+
+```powershell
+python -m uvicorn backend.app.main:app
+```
+
+Then start the frontend from a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. The Vite dev server proxies `/api` and `/health` to `http://127.0.0.1:8000`, so the browser stays on one origin. `npm run build` type-checks the app and writes `frontend/dist`. `npm test` runs the frontend unit tests. `npm run preview` serves that build and uses the same proxy.
+
+The screens cover registration and login, the profile, restaurant search, menus, the cart, Genie chat, order preview, explicit order confirmation, and order tracking. Placement happens only after a successful preview and a separate confirm action. Totals above ₹2,000, or above the profile budget, need a second preview with `reconfirm: true` before a confirmation id is issued.
+
+Voice input is not part of this frontend.
 
 ### Mock run summary
 

@@ -277,6 +277,17 @@ def _owned_order(session: Session, user: User, order_id: str) -> Order:
     return order
 
 
+def list_orders(session: Session, user: User) -> list[OrderResponse]:
+    order_ids = list(
+        session.scalars(
+            select(Order.id)
+            .where(Order.user_id == user.id)
+            .order_by(Order.placed_at.desc(), Order.id.desc())
+        )
+    )
+    return [track_order(session, user, order_id) for order_id in order_ids]
+
+
 def track_order(session: Session, user: User, order_id: str) -> OrderResponse:
     order = _owned_order(session, user, order_id)
     profile = session.get(Profile, user.id)

@@ -8,9 +8,18 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MIN_JWT_SECRET_LENGTH = 32
 DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
+DEFAULT_SARVAM_MODEL = "sarvam-105b"
+DEFAULT_GENIE_LLM_PROVIDER = "gemini"
+_GENIE_LLM_PROVIDERS = frozenset({"gemini", "sarvam"})
 _GEMINI_KEY_PLACEHOLDERS = {
     "<gemini-api-key>",
     "gemini-api-key",
+    "your-api-key",
+    "changeme",
+}
+_SARVAM_KEY_PLACEHOLDERS = {
+    "<sarvam-api-key>",
+    "sarvam-api-key",
     "your-api-key",
     "changeme",
 }
@@ -22,6 +31,16 @@ def usable_gemini_api_key(value: str | None) -> str | None:
         return None
     key = value.strip()
     if not key or key.lower() in _GEMINI_KEY_PLACEHOLDERS:
+        return None
+    return key
+
+
+def usable_sarvam_api_key(value: str | None) -> str | None:
+    """Return a usable Sarvam API key, or None for blank and placeholder values."""
+    if not isinstance(value, str):
+        return None
+    key = value.strip()
+    if not key or key.lower() in _SARVAM_KEY_PLACEHOLDERS:
         return None
     return key
 
@@ -56,6 +75,9 @@ class Settings(BaseSettings):
     confirmation_ttl_minutes: int = 10
     gemini_api_key: str | None = None
     gemini_model: str = DEFAULT_GEMINI_MODEL
+    sarvam_api_key: str | None = None
+    sarvam_model: str = DEFAULT_SARVAM_MODEL
+    genie_llm_provider: str = DEFAULT_GENIE_LLM_PROVIDER
     genie_conversation_ttl_minutes: int = 30
     genie_max_history_messages: int = 20
     genie_idempotency_ttl_minutes: int = 30
@@ -112,6 +134,50 @@ class Settings(BaseSettings):
         if not model:
             raise ValueError("GEMINI_MODEL is required")
         return model
+
+    @field_validator("sarvam_api_key", mode="before")
+    @classmethod
+    def empty_sarvam_key_is_unset(cls, value: object) -> object:
+        if value is None:
+            return None
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("sarvam_api_key")
+    @classmethod
+    def sarvam_key_is_not_a_placeholder(cls, value: str | None) -> str | None:
+        return usable_sarvam_api_key(value)
+
+    @field_validator("sarvam_model", mode="before")
+    @classmethod
+    def empty_sarvam_model_uses_default(cls, value: object) -> object:
+        if value is None or value == "":
+            return DEFAULT_SARVAM_MODEL
+        return value
+
+    @field_validator("sarvam_model")
+    @classmethod
+    def sarvam_model_is_present(cls, value: str) -> str:
+        model = value.strip()
+        if not model:
+            raise ValueError("SARVAM_MODEL is required")
+        return model
+
+    @field_validator("genie_llm_provider", mode="before")
+    @classmethod
+    def empty_provider_uses_default(cls, value: object) -> object:
+        if value is None or value == "":
+            return DEFAULT_GENIE_LLM_PROVIDER
+        return value
+
+    @field_validator("genie_llm_provider")
+    @classmethod
+    def provider_is_supported(cls, value: str) -> str:
+        provider = value.strip().lower()
+        if provider not in _GENIE_LLM_PROVIDERS:
+            raise ValueError("GENIE_LLM_PROVIDER must be gemini or sarvam")
+        return provider
 
     @field_validator("genie_conversation_ttl_minutes")
     @classmethod

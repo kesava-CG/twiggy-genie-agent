@@ -167,6 +167,14 @@ def place(
     return orders.place_order(session, user, body.confirmation_id)
 
 
+@router.get("/api/orders", response_model=list[OrderResponse])
+def list_owned_orders(
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+) -> list[OrderResponse]:
+    return orders.list_orders(session, user)
+
+
 @router.get("/api/orders/{order_id}", response_model=OrderResponse)
 def track(
     order_id: str,

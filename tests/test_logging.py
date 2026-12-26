@@ -58,3 +58,14 @@ def test_redact_removes_gemini_api_key(monkeypatch):
     assert gemini_key not in bare
     assert "GEMINI_API_KEY=[redacted]" in assignment
     assert "[redacted-secret]" in bare
+
+
+def test_redact_removes_sarvam_api_key(monkeypatch):
+    sarvam_key = "test-only-sarvam-api-key-not-for-production"
+    monkeypatch.setenv("SARVAM_API_KEY", sarvam_key)
+    assignment = redact(f"SARVAM_API_KEY={sarvam_key}")
+    bare = redact(f"provider failed for {sarvam_key}")
+    assert sarvam_key not in assignment
+    assert sarvam_key not in bare
+    assert "SARVAM_API_KEY=[redacted]" in assignment
+    assert "[redacted-secret]" in bare

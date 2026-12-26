@@ -229,7 +229,7 @@ class GeminiProvider:
             except _PROVIDER_FAILURES as exc:
                 last_failure = exc
                 last_error = _map_provider_error(exc)
-                logger.error("Gemini request failed: %s", type(exc).__name__)
+                logger.error("Gemini request failed: %s", _provider_failure_summary(exc))
                 if not _is_retryable(exc, last_error):
                     raise last_error from None
             if attempt >= MAX_LLM_ATTEMPTS:
@@ -277,7 +277,7 @@ class GeminiProvider:
         )
 
     async def _generate_turn_once(self, request: LlmTurnRequest, model: str) -> Any:
-        contents = _turn_contents(request)
+        contents = turn_contents(request)
         declarations = [
             types.FunctionDeclaration(
                 name=tool.name,
@@ -383,9 +383,12 @@ def validate_model_turn(
     )
 
 
-def _turn_contents(request: LlmTurnRequest) -> list[Any]:
+def turn_contents(request: LlmTurnRequest) -> list[Any]:
+    """Build Gemini contents from messages, provider replay, and tool results."""
     if request.replay_contents:
-        contents = list(request.replay_contents)
+        contents: list[Any] = []
+        for item in request.replay_contents:
+            contents.extend(_gemini_contents_from_replay(item))
     else:
         contents = [
             types.Content(
@@ -395,20 +398,65 @@ def _turn_contents(request: LlmTurnRequest) -> list[Any]:
             for message in request.messages
         ]
     if request.function_responses:
-        contents.append(
-            types.Content(
-                role="user",
-                parts=[
-                    types.Part.from_function_response(
-                        name=item.name,
-                        response=item.response,
-                        id=item.call_id,
-                    )
-                    for item in request.function_responses
-                ],
-            )
-        )
+        contents.append(_gemini_function_responses(request.function_responses))
     return contents
+
+
+def _gemini_contents_from_replay(item: Any) -> list[Any]:
+    if isinstance(item, types.Content):
+        return [item]
+    if not isinstance(item, dict):
+        raise GenieLlmOutputError(_OUTPUT)
+    role = item.get("role")
+    if role == "tool_results":
+        results = item.get("results")
+        if not isinstance(results, list):
+            raise GenieLlmOutputError(_OUTPUT)
+        responses = []
+        for entry in results:
+            if not isinstance(entry, dict):
+                raise GenieLlmOutputError(_OUTPUT)
+            name = entry.get("name")
+            response = entry.get("response")
+            call_id = entry.get("call_id")
+            if not isinstance(name, str) or not name or not isinstance(response, dict):
+                raise GenieLlmOutputError(_OUTPUT)
+            responses.append(
+                types.Part.from_function_response(
+                    name=name,
+                    response=response,
+                    id=call_id if isinstance(call_id, str) and call_id else None,
+                )
+            )
+        return [types.Content(role="user", parts=responses)] if responses else []
+    if role in {"user", "assistant", "model"}:
+        text = item.get("content")
+        if text is None:
+            text = ""
+        if not isinstance(text, str):
+            raise GenieLlmOutputError(_OUTPUT)
+        gemini_role = "user" if role == "user" else "model"
+        return [
+            types.Content(
+                role=gemini_role,
+                parts=[types.Part.from_text(text=text)],
+            )
+        ]
+    raise GenieLlmOutputError(_OUTPUT)
+
+
+def _gemini_function_responses(responses: tuple[Any, ...]) -> Any:
+    return types.Content(
+        role="user",
+        parts=[
+            types.Part.from_function_response(
+                name=item.name,
+                response=item.response,
+                id=item.call_id,
+            )
+            for item in responses
+        ],
+    )
 
 
 def _parse_proposals(response: Any, candidate: Any) -> tuple[ToolProposal, ...]:
@@ -469,6 +517,56 @@ def _candidate_text(candidate: Any) -> str:
 def _status_code(exc: BaseException) -> int | None:
     code = getattr(exc, "code", None)
     return code if isinstance(code, int) else None
+
+
+def _provider_failure_summary(exc: BaseException) -> str:
+    """Return a redacted provider failure summary without credentials."""
+    parts = [type(exc).__name__]
+    status = _status_code(exc)
+    if status is not None:
+        parts.append(f"status={status}")
+    provider_status = getattr(exc, "status", None)
+    if isinstance(provider_status, str) and provider_status:
+        parts.append(f"provider_status={provider_status}")
+    details = getattr(exc, "details", None)
+    quota_id = _quota_id(details)
+    if quota_id:
+        parts.append(f"quota_id={quota_id}")
+    retry_after = _retry_after_seconds(exc)
+    if retry_after is not None:
+        parts.append(f"retry_after={retry_after}")
+    retry_delay = _retry_delay_from_details(details)
+    if retry_delay:
+        parts.append(f"retry_delay={retry_delay}")
+    return redact(" ".join(parts))
+
+
+def _quota_id(details: object) -> str | None:
+    error = details.get("error") if isinstance(details, dict) else None
+    entries = error.get("details") if isinstance(error, dict) else None
+    if not isinstance(entries, list):
+        return None
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        violations = entry.get("violations")
+        if not isinstance(violations, list):
+            continue
+        for violation in violations:
+            if isinstance(violation, dict) and isinstance(violation.get("quotaId"), str):
+                return violation["quotaId"]
+    return None
+
+
+def _retry_delay_from_details(details: object) -> str | None:
+    error = details.get("error") if isinstance(details, dict) else None
+    entries = error.get("details") if isinstance(error, dict) else None
+    if not isinstance(entries, list):
+        return None
+    for entry in entries:
+        if isinstance(entry, dict) and isinstance(entry.get("retryDelay"), str):
+            return entry["retryDelay"]
+    return None
 
 
 def _map_provider_error(exc: BaseException) -> GenieLlmError:

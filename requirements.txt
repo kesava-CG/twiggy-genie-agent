@@ -28,6 +28,7 @@ httpx==0.29.0
 
 # LLM
 google-genai==3.12.0
+sarvamai==0.1.52
 
 # Testing and code quality
 pytest==9.2.0

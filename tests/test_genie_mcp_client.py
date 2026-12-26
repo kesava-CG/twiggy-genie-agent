@@ -1,5 +1,4 @@
 import asyncio
-import socket
 from datetime import UTC, datetime, timedelta
 
 import httpx2
@@ -66,14 +65,6 @@ def _register(client, email: str, **overrides):
 
 def _run(coro):
     return asyncio.run(coro)
-
-
-def _closed_port() -> int:
-    sock = socket.socket()
-    sock.bind(("127.0.0.1", 0))
-    port = sock.getsockname()[1]
-    sock.close()
-    return port
 
 
 async def _hanging_mcp(scope, receive, send):
@@ -292,12 +283,15 @@ def test_genie_mcp_client_closes_http_and_session(client):
 
 
 def test_genie_mcp_client_connection_refusal():
-    port = _closed_port()
+    async def refusing_mcp(scope, receive, send):
+        if scope["type"] != "http":
+            return
+        raise ConnectionRefusedError("connection refused")
 
     async def check():
         mcp_client = GenieMcpClient(
             "connection-test-token",
-            url=f"http://127.0.0.1:{port}/mcp",
+            app=refusing_mcp,
             timeout_seconds=1,
         )
         with pytest.raises(GenieMcpConnectionError, match="MCP connection failed"):

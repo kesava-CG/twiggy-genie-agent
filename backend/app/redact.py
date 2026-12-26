@@ -6,7 +6,7 @@ from sqlalchemy.engine.url import make_url
 
 _DATABASE_URL = re.compile(r"postgresql(?:\+[A-Za-z0-9_]+)?://[^\s'\"]+", re.IGNORECASE)
 _ASSIGNMENT = re.compile(
-    r"(?i)\b(jwt_secret|gemini_api_key|database_url|test_database_url|postgres_password|password|secret)\b"
+    r"(?i)\b(jwt_secret|gemini_api_key|sarvam_api_key|database_url|test_database_url|postgres_password|password|secret)\b"
     r"\s*[:=]\s*([^\s,;]+)"
 )
 _BEARER = re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._\-]+")
@@ -25,6 +25,8 @@ def _configured_secrets() -> list[str]:
     secrets = [settings.jwt_secret]
     if settings.gemini_api_key:
         secrets.append(settings.gemini_api_key)
+    if settings.sarvam_api_key:
+        secrets.append(settings.sarvam_api_key)
     for raw_url in (settings.database_url, settings.test_database_url):
         if not raw_url:
             continue

@@ -1,0 +1,304 @@
+:root {
+  color: #1d241c;
+  background: #f4f1ea;
+  font-family: "Segoe UI", sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+a {
+  color: #1f5b45;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: #17382c;
+  color: #f7f3ea;
+}
+
+.topbar a {
+  color: #f7f3ea;
+  text-decoration: none;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nav a.active {
+  text-decoration: underline;
+}
+
+.session {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.page,
+.auth-page {
+  width: min(1100px, calc(100% - 32px));
+  margin: 24px auto 48px;
+}
+
+.auth-page {
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  background: #fffdf8;
+  border: 1px solid #e2d8c6;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.auth-card {
+  width: min(560px, 100%);
+}
+
+.page-heading,
+.card-topline,
+.actions,
+.dish-row,
+.inline-form {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+label,
+fieldset {
+  display: grid;
+  gap: 6px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid #cfc3ae;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.choice input,
+.qty {
+  width: auto;
+}
+
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #1f5b45;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.button-quiet {
+  background: #efe7d8;
+  color: #1d241c;
+}
+
+.eyebrow {
+  margin-bottom: 4px;
+  color: #6b5b45;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+}
+
+.lede,
+.hint,
+.muted {
+  color: #5d564b;
+}
+
+.status {
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.status-loading {
+  background: #eef3f8;
+}
+
+.status-error {
+  background: #f8e8e4;
+  color: #8a2d1f;
+}
+
+.status-success {
+  background: #e5f2ea;
+  color: #1f5b45;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.meta dt {
+  color: #6b5b45;
+  font-size: 0.85rem;
+}
+
+.meta dd {
+  margin: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid #eadfcd;
+  vertical-align: top;
+}
+
+.total {
+  font-weight: 700;
+}
+
+.notice-box {
+  border: 1px solid #d7c7a8;
+  border-radius: 12px;
+  padding: 12px;
+  background: #fbf6ec;
+}
+
+.chat-log {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.bubble {
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.bubble-user {
+  background: #e7f0ea;
+}
+
+.bubble-assistant {
+  background: #f3eee4;
+}
+
+.search-field {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 720px) {
+  .topbar,
+  .page-heading,
+  .dish-row,
+  .inline-form,
+  .actions,
+  .session {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .table {
+    display: block;
+    overflow-x: auto;
+  }
+}

@@ -3,6 +3,8 @@ from pydantic import ValidationError
 
 from backend.app.config import (
     DEFAULT_GEMINI_MODEL,
+    DEFAULT_GENIE_LLM_PROVIDER,
+    DEFAULT_SARVAM_MODEL,
     PROJECT_ROOT,
     ConfigurationError,
     Settings,
@@ -148,3 +150,50 @@ def test_get_settings_error_omits_gemini_api_key(monkeypatch):
     assert leaked not in message
     assert "short-secret" not in message
     assert "jwt_secret" in message or "gemini_model" in message
+
+
+def test_settings_default_sarvam_model_and_gemini_provider(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.delenv("SARVAM_API_KEY", raising=False)
+    monkeypatch.delenv("SARVAM_MODEL", raising=False)
+    monkeypatch.delenv("GENIE_LLM_PROVIDER", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.sarvam_api_key is None
+    assert settings.sarvam_model == DEFAULT_SARVAM_MODEL
+    assert settings.genie_llm_provider == DEFAULT_GENIE_LLM_PROVIDER
+
+
+def test_settings_read_sarvam_key_model_and_provider(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.setenv("SARVAM_API_KEY", "test-only-sarvam-api-key-not-for-production")
+    monkeypatch.setenv("SARVAM_MODEL", "sarvam-105b")
+    monkeypatch.setenv("GENIE_LLM_PROVIDER", "sarvam")
+    settings = Settings(_env_file=None)
+    assert settings.sarvam_api_key == "test-only-sarvam-api-key-not-for-production"
+    assert settings.sarvam_model == "sarvam-105b"
+    assert settings.genie_llm_provider == "sarvam"
+
+
+def test_settings_treat_blank_and_placeholder_sarvam_keys_as_unset(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.setenv("SARVAM_API_KEY", "")
+    monkeypatch.setenv("SARVAM_MODEL", "")
+    settings = Settings(_env_file=None)
+    assert settings.sarvam_api_key is None
+    assert settings.sarvam_model == DEFAULT_SARVAM_MODEL
+
+    monkeypatch.setenv("SARVAM_API_KEY", "<sarvam-api-key>")
+    settings = Settings(_env_file=None)
+    assert settings.sarvam_api_key is None
+
+
+def test_settings_reject_unknown_llm_provider(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.setenv("GENIE_LLM_PROVIDER", "unknown")
+    with pytest.raises(ConfigurationError) as caught:
+        get_settings()
+    assert "genie_llm_provider" in str(caught.value)

@@ -8,7 +8,6 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from google.genai import types
 from starlette.types import ASGIApp
 
 from backend.app.config import get_settings
@@ -210,6 +209,11 @@ class GenieOrchestrator:
                 pending = ()
             if result.kind == "text":
                 return result.text
+            logger.info(
+                "Genie model turn provider=%s kind=tool_calls proposals=%s",
+                type(self._llm).__name__,
+                ",".join(proposal.name for proposal in result.proposals),
+            )
             try:
                 validated = validate_proposal_batch(
                     result.proposals,
@@ -217,9 +221,17 @@ class GenieOrchestrator:
                     schemas=schemas,
                 )
             except ToolValidationError:
+                logger.info(
+                    "Genie tool proposal rejected: %s",
+                    ",".join(proposal.name for proposal in result.proposals),
+                )
                 if any(proposal.name == "place_order" for proposal in result.proposals):
                     return ORDER_UNAVAILABLE
                 raise CommerceError(502, _UNUSABLE, "agent_execution_failure") from None
+            logger.info(
+                "Genie tool proposal validated: %s",
+                ",".join(call.name for call in validated),
+            )
             if result.replay_content is None:
                 replay.extend(_message_contents(messages) if not replay else [])
             else:
@@ -460,6 +472,7 @@ class GenieOrchestrator:
         confirmation_id = None
         try:
             raw = await client.call_tool(call_name, arguments)
+            logger.info("Genie MCP tool executed: %s", call_name)
             if call_name == "preview_order":
                 confirmation_id = extract_confirmation_id(raw)
             payload = sanitize_tool_result(call_name, raw)
@@ -570,24 +583,26 @@ def _system_instruction() -> str:
 
 
 def _message_contents(messages: tuple[Any, ...]) -> list[Any]:
+    """Return provider-neutral conversation turns for replay."""
     return [
-        types.Content(
-            role="user" if message.role == "user" else "model",
-            parts=[types.Part.from_text(text=message.content)],
-        )
+        {
+            "role": "user" if message.role == "user" else "assistant",
+            "content": message.content,
+        }
         for message in messages
     ]
 
 
 def _function_response_content(responses: tuple[ToolFunctionResponse, ...]) -> Any:
-    return types.Content(
-        role="user",
-        parts=[
-            types.Part.from_function_response(
-                name=item.name,
-                response=item.response,
-                id=item.call_id,
-            )
+    """Return provider-neutral tool results for the next model turn."""
+    return {
+        "role": "tool_results",
+        "results": [
+            {
+                "name": item.name,
+                "call_id": item.call_id,
+                "response": item.response,
+            }
             for item in responses
         ],
-    )
+    }
