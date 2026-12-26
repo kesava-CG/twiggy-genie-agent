@@ -17,8 +17,13 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from backend.app.deps import get_db
 from backend.app.main import create_app
-from backend.app.services.dataset_loader import load_dataset
-from tests.conftest import TEST_JWT_SECRET, _clear_commerce_data, _RepeatFakeLlm
+from tests.conftest import (
+    TEST_JWT_SECRET,
+    _clear_commerce_data,
+    _prepare_catalogue,
+    _RepeatFakeLlm,
+    bind_test_genie_state,
+)
 
 _LIVE_APPS: dict[str, object] = {}
 
@@ -61,8 +66,7 @@ def live_base(engine, dataset_dir) -> Iterator[str]:
     setup = factory()
     try:
         _clear_commerce_data(setup)
-        load_dataset(setup, dataset_dir)
-        setup.commit()
+        _prepare_catalogue(setup, dataset_dir)
     finally:
         setup.close()
 
@@ -79,6 +83,7 @@ def live_base(engine, dataset_dir) -> Iterator[str]:
 
     app = create_app()
     app.dependency_overrides[get_db] = override_db
+    bind_test_genie_state(app, factory)
     app.state.genie_llm = _RepeatFakeLlm()
     port = _free_port()
     _LIVE_APPS[f"http://127.0.0.1:{port}"] = app
@@ -105,6 +110,7 @@ def live_base(engine, dataset_dir) -> Iterator[str]:
         cleanup = factory()
         try:
             _clear_commerce_data(cleanup)
+            _prepare_catalogue(cleanup, dataset_dir)
         finally:
             cleanup.close()
 

@@ -183,3 +183,92 @@ class OrderItem(Base):
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
 
     order: Mapped[Order] = relationship(back_populates="items")
+
+
+class GenieConversation(Base):
+    __tablename__ = "genie_conversations"
+    __table_args__ = (
+        CheckConstraint(
+            "state IN ('collecting', 'awaiting_clarification', 'awaiting_confirmation', "
+            "'awaiting_reconfirmation', 'ordered')",
+            name="ck_genie_conversations_state",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    state: Mapped[str] = mapped_column(String(32), nullable=False)
+    pending_clarification: Mapped[str | None] = mapped_column(Text)
+    pending_cart_proposal: Mapped[dict | None] = mapped_column(JSONB)
+    last_preview: Mapped[dict | None] = mapped_column(JSONB)
+    confirmation_id: Mapped[str | None] = mapped_column(String(36))
+    reconfirmation_required: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    last_order_id: Mapped[str | None] = mapped_column(String(36))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+
+    messages: Mapped[list[GenieMessage]] = relationship(
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+        order_by="GenieMessage.position",
+    )
+
+
+class GenieMessage(Base):
+    __tablename__ = "genie_messages"
+    __table_args__ = (
+        UniqueConstraint(
+            "conversation_id",
+            "position",
+            name="uq_genie_messages_conversation_position",
+        ),
+        CheckConstraint("role IN ('user', 'assistant')", name="ck_genie_messages_role"),
+        CheckConstraint("position >= 0", name="ck_genie_messages_position"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    conversation_id: Mapped[str] = mapped_column(
+        ForeignKey("genie_conversations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    role: Mapped[str] = mapped_column(String(16), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    conversation: Mapped[GenieConversation] = relationship(back_populates="messages")
+
+
+class GenieIdempotencyRecord(Base):
+    __tablename__ = "genie_idempotency_records"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    idempotency_key: Mapped[str] = mapped_column(String(128), primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    conversation_id: Mapped[str | None] = mapped_column(String(128))
+    response: Mapped[dict | None] = mapped_column(JSONB)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class GenieToolJournalEntry(Base):
+    __tablename__ = "genie_tool_journal"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('started', 'completed', 'uncertain')",
+            name="ck_genie_tool_journal_status",
+        ),
+    )
+
+    user_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    conversation_id: Mapped[str] = mapped_column(
+        ForeignKey("genie_conversations.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    idempotency_key: Mapped[str] = mapped_column(String(128), primary_key=True)
+    call_identity: Mapped[str] = mapped_column(Text, primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tool_name: Mapped[str] = mapped_column(String(40), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    result: Mapped[dict | None] = mapped_column(JSONB)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

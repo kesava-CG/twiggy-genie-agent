@@ -123,7 +123,10 @@ def load_dataset(session: Session, dataset_dir: Path) -> tuple[int, int]:
         for row in dishes
     )
     session.flush()
-    return catalogue_counts(session)
+    counts = catalogue_counts(session)
+    if counts != (EXPECTED_RESTAURANTS, EXPECTED_DISHES):
+        raise DatasetError("Loaded catalogue counts do not match the official dataset")
+    return counts
 
 
 def _reject_content_drift(

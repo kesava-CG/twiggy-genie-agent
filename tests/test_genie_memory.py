@@ -2,6 +2,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from itertools import count
 
+from sqlalchemy import text
+
+from backend.app.genie.idempotency import request_fingerprint
 from backend.app.genie.service import invalidate_confirmation_after_cart_change
 from backend.app.redact import redact
 
@@ -146,13 +149,21 @@ def test_genie_chat_rejects_missing_and_invalid_conversation_ids(client):
     assert invalid.status_code == 422
 
 
-def test_genie_conversation_expires_and_is_cleared(client):
+def test_genie_conversation_expires_and_is_cleared(client, engine):
     headers = _register(client, "genie-ttl@example.com")
     created = _chat(client, headers, "remember this")
     conversation_id = created.json()["conversation_id"]
     store = client.app.state.genie_store
-    with store._guard:
-        store._conversations[conversation_id].expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE genie_conversations SET expires_at = :expires_at WHERE id = :conversation_id"
+            ),
+            {
+                "expires_at": datetime.now(UTC) - timedelta(seconds=1),
+                "conversation_id": conversation_id,
+            },
+        )
 
     expired = _chat(client, headers, "are you there", conversation_id)
     assert expired.status_code == 404
@@ -279,21 +290,42 @@ def test_genie_idempotency_keys_are_bound_to_the_authenticated_user(client):
     ]
 
 
-def test_expired_idempotency_record_is_cleaned_up_and_treated_as_new(client):
+def test_expired_idempotency_record_is_cleaned_up_and_treated_as_new(client, engine):
     headers = _register(client, "genie-idem-expire@example.com")
     first = _chat(client, headers, "hello", idempotency_key="expire-key-01")
     assert first.status_code == 200
     original_id = first.json()["conversation_id"]
     user_id = client.get("/api/profile", headers=headers).json()["user_id"]
     store = client.app.state.genie_idempotency
-    record_key = (user_id, "expire-key-01")
-    fingerprint = store._records[record_key].fingerprint
-    with store._guard:
-        store._records[record_key].expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    fingerprint = request_fingerprint("hello", None)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                """
+                UPDATE genie_idempotency_records
+                SET expires_at = :expires_at
+                WHERE user_id = :user_id AND idempotency_key = :idempotency_key
+                """
+            ),
+            {
+                "expires_at": datetime.now(UTC) - timedelta(seconds=1),
+                "user_id": user_id,
+                "idempotency_key": "expire-key-01",
+            },
+        )
 
     assert store.get(user_id, "expire-key-01", fingerprint) is None
-    with store._guard:
-        assert record_key not in store._records
+    with engine.connect() as connection:
+        remaining = connection.execute(
+            text(
+                """
+                SELECT 1 FROM genie_idempotency_records
+                WHERE user_id = :user_id AND idempotency_key = :idempotency_key
+                """
+            ),
+            {"user_id": user_id, "idempotency_key": "expire-key-01"},
+        ).first()
+    assert remaining is None
 
     retry = _chat(client, headers, "hello", idempotency_key="expire-key-01")
     assert retry.status_code == 200
@@ -309,10 +341,9 @@ def test_expired_idempotency_record_is_cleaned_up_and_treated_as_new(client):
     created = client.app.state.genie_store.snapshot(retry.json()["conversation_id"])
     assert created is not None
     assert [message.content for message in created.messages] == ["hello", "Fake Genie reply"]
-    with store._guard:
-        remaining = store._records.get(record_key)
-        assert remaining is not None
-        assert remaining.response["conversation_id"] == retry.json()["conversation_id"]
+    cached = store.get(user_id, "expire-key-01", fingerprint)
+    assert cached is not None
+    assert cached["conversation_id"] == retry.json()["conversation_id"]
 
 
 def test_concurrent_duplicate_idempotency_keys_append_once(client):

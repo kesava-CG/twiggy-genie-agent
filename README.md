@@ -1,6 +1,8 @@
 # Twiggy Genie
 
-The commerce API, the Twiggy MCP server, Genie chat memory, the Gemini provider adapter, bounded Genie orchestration, safe ordering, agent guardrails, and the React frontend are in place.
+Twiggy Genie is a food-ordering app with a React frontend, a FastAPI Commerce API, an MCP server, and a guarded Genie chat agent. PostgreSQL stores accounts, carts, orders, and Genie conversations. Production uses Sarvam 105B as the explicit language-model provider.
+
+Further detail is in [ARCHITECTURE.md](ARCHITECTURE.md), [DEPLOYMENT.md](DEPLOYMENT.md), [ENVIRONMENT.md](ENVIRONMENT.md), and [API_DOCUMENTATION.md](API_DOCUMENTATION.md).
 
 ## Requirements
 
@@ -82,7 +84,7 @@ Extract the archive so `twiggy_genie_v1` contains these files:
 - `dishes.json`
 - `intents.json`
 
-`scripts\load_dataset.py` reads `restaurants.json` and `dishes.json` from that folder. Keep the original ids. Leave `DATASET_DIR` empty to use `twiggy_genie_v1`, or set `DATASET_DIR` to another folder that contains the same files.
+`scripts\load_dataset.py` reads `restaurants.json` and `dishes.json` from that folder. Keep the original ids. Leave `DATASET_DIR` empty to use `twiggy_genie_v1`, or set `DATASET_DIR` to another folder that contains the same files. `scripts\release.py` verifies the archive SHA-256 before extraction, then checks the JSON hashes. Do not commit the archive or the extracted dataset.
 
 Load the catalogue. This applies migrations first. An existing M1 database is stamped rather than recreated, so the catalogue rows stay in place. `JWT_SECRET` must already be set in `.env`:
 
@@ -98,7 +100,15 @@ Running that command again keeps 120 restaurants and 3,000 dishes when the store
 python -m pytest -q
 ```
 
-Tests use `TEST_DATABASE_URL` from `.env`. That database name must end with `_test`, and it must not be the application database. The tests do not modify the files in `twiggy_genie_v1`.
+Tests use `TEST_DATABASE_URL` from `.env`. That database name must end with `_test`, and it must not be the application database. The tests do not modify the files in `twiggy_genie_v1`. Live provider tests run only when the matching API key is configured.
+
+Frontend tests and the production build:
+
+```powershell
+cd frontend
+npm test
+npm run build
+```
 
 ## Configuration
 
@@ -110,7 +120,9 @@ Tests use `TEST_DATABASE_URL` from `.env`. That database name must end with `_te
 | `JWT_SECRET` | Required secret for signing bearer tokens. Load it from `.env`. At least 32 characters, and not a common weak value. Use a different value on a hosted server |
 | `GEMINI_API_KEY` | Gemini API key for later Genie orchestration. Keep it only in `.env` |
 | `GEMINI_MODEL` | Gemini model name. Default `gemini-4-hydrogen` |
-| `GENIE_LLM_PROVIDER` | Genie LLM provider. `gemini` or `sarvam`. Default `gemini` |
+| `GENIE_LLM_PROVIDER` | Genie LLM provider. `gemini` or `sarvam`. Local default `gemini`. Production requires `sarvam` |
+| `APP_ENV` | `development` or `production`. Default `development` |
+| `PUBLIC_ORIGIN` | Public origin. Local default `http://127.0.0.1:8000` |
 | `SARVAM_API_KEY` | Sarvam AI API key for Genie. Keep it only in `.env` |
 | `SARVAM_MODEL` | Sarvam chat model. Default `sarvam-105b` |
 | `GENIE_CONVERSATION_TTL_MINUTES` | Minutes before an idle Genie conversation expires. Default `30` |
@@ -213,7 +225,7 @@ Example response:
 
 Omit `conversation_id` to start a conversation. Send the returned `conversation_id` on later turns. The conversation belongs only to the authenticated token subject. A client cannot choose the owner by sending `user_id`. Another user's conversation id returns 404.
 
-Conversation memory, idempotency records, TTL and history limits live in the API process. Restarting the application clears them. Running more than one worker process does not share this memory, so Genie chat currently requires a single process. Idle conversations expire after `GENIE_CONVERSATION_TTL_MINUTES`. Each conversation keeps at most `GENIE_MAX_HISTORY_MESSAGES` messages. Idempotency records expire after `GENIE_IDEMPOTENCY_TTL_MINUTES` and are capped by `GENIE_MAX_IDEMPOTENCY_RECORDS`.
+Conversation history, idempotency records, and the tool journal are stored in PostgreSQL, so a restart keeps them. Chat turns still use in-process locks, so run one worker. Idle conversations expire after `GENIE_CONVERSATION_TTL_MINUTES`. Each conversation keeps at most `GENIE_MAX_HISTORY_MESSAGES` messages. Idempotency records expire after `GENIE_IDEMPOTENCY_TTL_MINUTES` and are capped by `GENIE_MAX_IDEMPOTENCY_RECORDS`.
 
 Genie also has an internal asynchronous MCP client. It connects to the existing `/mcp` endpoint over Streamable HTTP and forwards the signed-in user's JWT. Each user gets a separate client, HTTP transport and session. The client does not accept `user_id`. Chat orchestration uses this client. Placement uses the stored confirmation id only after the user replies yes.
 
@@ -279,11 +291,40 @@ npm install
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. The Vite dev server proxies `/api` and `/health` to `http://127.0.0.1:8000`, so the browser stays on one origin. `npm run build` type-checks the app and writes `frontend/dist`. `npm test` runs the frontend unit tests. `npm run preview` serves that build and uses the same proxy.
+Open `http://127.0.0.1:5173`. The Vite dev server proxies `/api` and `/health` to `http://127.0.0.1:8000`, so the browser stays on one origin. `npm run build` type-checks the app and writes `frontend/dist`. `npm test` runs the frontend unit tests. `npm run preview` serves that build and uses the same proxy. After a production build, FastAPI also serves `frontend/dist` and returns the React app for browser routes such as `/genie`, `/orders`, and `/profile`.
 
 The screens cover registration and login, the profile, restaurant search, menus, the cart, Genie chat, order preview, explicit order confirmation, and order tracking. Placement happens only after a successful preview and a separate confirm action. Totals above ₹2,000, or above the profile budget, need a second preview with `reconfirm: true` before a confirmation id is issued.
 
 Voice input is not part of this frontend.
+
+## Deployment
+
+Do not create hosting resources until the hosting choice is approved. The intended shape is one HTTPS origin, one FastAPI worker, the built React app, and managed PostgreSQL. See [DEPLOYMENT.md](DEPLOYMENT.md).
+
+```powershell
+python scripts\release.py
+python scripts\start_server.py
+```
+
+`GET /health` is the liveness check. `GET /health/ready` checks PostgreSQL. Production requires `APP_ENV=production`, an HTTPS `PUBLIC_ORIGIN`, `GENIE_LLM_PROVIDER=sarvam`, and `SARVAM_API_KEY`. Start production with `python scripts/start_server.py`, which runs exactly one worker. Multiple Uvicorn workers are unsupported because conversation locks remain in-process. Set `FORWARDED_ALLOW_IPS` to the reverse proxy IP address or CIDR. Production rejects `*`. Local development keeps `APP_ENV=development` and `http://127.0.0.1:8000`.
+
+## Security limitations
+
+- One worker is required because Genie chat locks are in-process. Multiple Uvicorn workers are unsupported.
+- Production `FORWARDED_ALLOW_IPS` accepts proxy IP addresses or CIDRs only, and rejects `*`.
+- Order tracking is simulated from the placement time.
+- Opening hours are shown and not enforced.
+- MCP clients must send the user's bearer token. The server does not accept a client-supplied `user_id`.
+- Secrets belong in `.env` or the host environment. They are not stored in the frontend.
+
+## Troubleshooting
+
+- API startup fails with a configuration error: check `DATABASE_URL`, `JWT_SECRET`, and, in production, Sarvam and HTTPS origin settings. Error messages name the field and omit secret values.
+- `/health/ready` returns 503: PostgreSQL is unreachable or migrations have not been applied.
+- Genie returns 503 `Genie is not configured`: the selected provider key is missing.
+- MCP returns 421: the request Host is not in the allowlist. Set `PUBLIC_ORIGIN` or `MCP_ALLOWED_HOSTS` to the public hostname.
+- A browser refresh on `/genie` returns 404: build the frontend so `frontend/dist/index.html` exists.
+- Release stops on a hash mismatch: download the official archive again and do not edit the dataset files.
 
 ### Mock run summary
 

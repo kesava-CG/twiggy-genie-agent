@@ -10,6 +10,7 @@ from backend.app.config import PROJECT_ROOT
 from backend.app.db import make_engine
 
 BASELINE_REVISION = "0001_initial_schema"
+HEAD_REVISION = "0002_genie_state"
 EXPECTED_TABLES = frozenset(
     {
         "users",
@@ -58,6 +59,7 @@ def prepare_database(database_url: str) -> None:
             f"Missing tables: {missing}."
         )
     command.stamp(alembic_config(database_url), BASELINE_REVISION)
+    command.upgrade(alembic_config(database_url), "head")
 
 
 def script_directory() -> Path:

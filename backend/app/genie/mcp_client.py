@@ -44,7 +44,7 @@ OFFICIAL_TOOLS = frozenset(
         "cancel_order",
     }
 )
-# The MCP Host allowlist accepts 127.0.0.1 only when the header includes a port.
+# Local MCP requests include the port because the development Host allowlist expects it.
 MCP_ENDPOINT = "http://127.0.0.1:8000/mcp"
 _AUTH_REQUIRED = "Authentication required"
 _TIMEOUT = "MCP request timed out"

@@ -102,7 +102,7 @@ def _record_user_message(
     if not already_recorded:
         with store.locked(conversation_id, user_id) as owned:
             store.append_message(owned, "user", body.message)
-            conversation = store.get_owned(conversation_id, user_id)
+        conversation = store.get_owned(conversation_id, user_id)
     idempotency.bind_conversation(user_id, idempotency_key, fingerprint, conversation_id)
     return conversation
 
@@ -158,7 +158,7 @@ def invalidate_confirmation_after_cart_change(
 ) -> Conversation:
     with store.locked(conversation_id, user_id) as conversation:
         store.invalidate_confirmation(conversation)
-        return store.get_owned(conversation_id, user_id)
+    return store.get_owned(conversation_id, user_id)
 
 
 def invalidate_confirmations_after_cart_change(request: object, user_id: str) -> None:

@@ -9,6 +9,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
+from backend.app.config import get_settings
 from backend.app.mcp_server.auth import CommerceTokenVerifier
 from backend.app.mcp_server.commerce import CommerceApiError, CommerceClient
 from backend.app.schemas.commerce import (
@@ -28,6 +29,7 @@ OrderId = Annotated[str, Field(min_length=1, max_length=36)]
 
 def create_mcp_server(app: FastAPI) -> MCPServer:
     commerce = CommerceClient(app)
+    settings = get_settings()
     server = MCPServer(
         name="twiggy",
         title="Twiggy",
@@ -38,8 +40,8 @@ def create_mcp_server(app: FastAPI) -> MCPServer:
         ),
         token_verifier=CommerceTokenVerifier(commerce),
         auth=AuthSettings(
-            issuer_url="http://127.0.0.1:8000",
-            resource_server_url="http://127.0.0.1:8000/mcp",
+            issuer_url=settings.resolved_mcp_issuer_url,
+            resource_server_url=settings.resolved_mcp_resource_server_url,
             validate_token_resource=False,
         ),
     )

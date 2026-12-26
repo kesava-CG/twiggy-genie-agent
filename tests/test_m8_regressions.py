@@ -7,6 +7,8 @@ from datetime import UTC, datetime, timedelta
 from itertools import count
 from typing import Any
 
+from sqlalchemy import text
+
 from backend.app.genie.currency import normalize_inr_amounts
 from backend.app.genie.fake_llm import FakeLlmProvider
 from backend.app.genie.llm_tools import LlmTurnRequest, LlmTurnResult, ToolProposal
@@ -409,7 +411,7 @@ def test_genie_replies_use_rupees_instead_of_dollar_amounts(client):
     assert "₹343" in rupee_reply
 
 
-def test_conversation_history_can_be_read_by_the_owner(client):
+def test_conversation_history_can_be_read_by_the_owner(client, engine):
     owner = _register(client, "m8-history-owner@example.com")
     stranger = _register(client, "m8-history-stranger@example.com")
     _use_llm(client, FakeLlmProvider(replies=["First reply", "Second reply"]))
@@ -442,8 +444,16 @@ def test_conversation_history_can_be_read_by_the_owner(client):
     assert unknown.json()["detail"] == "Conversation not found"
 
     store = client.app.state.genie_store
-    with store._guard:
-        store._conversations[conversation_id].expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE genie_conversations SET expires_at = :expires_at WHERE id = :conversation_id"
+            ),
+            {
+                "expires_at": datetime.now(UTC) - timedelta(seconds=1),
+                "conversation_id": conversation_id,
+            },
+        )
     expired = client.get(f"/api/genie/conversations/{conversation_id}", headers=owner)
     assert expired.status_code == 404
     assert expired.json()["detail"] == "Conversation not found"

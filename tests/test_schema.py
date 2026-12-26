@@ -1,5 +1,7 @@
 from sqlalchemy import inspect, text
 
+from backend.app.migrate import HEAD_REVISION
+
 
 def test_schema_has_the_required_tables(engine):
     tables = set(inspect(engine).get_table_names())
@@ -13,14 +15,18 @@ def test_schema_has_the_required_tables(engine):
         "order_confirmations",
         "orders",
         "order_items",
+        "genie_conversations",
+        "genie_messages",
+        "genie_idempotency_records",
+        "genie_tool_journal",
         "alembic_version",
     } <= tables
 
 
-def test_migrations_are_at_the_baseline_revision(engine):
+def test_migrations_are_at_the_head_revision(engine):
     with engine.connect() as connection:
         revision = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-    assert revision == "0001_initial_schema"
+    assert revision == HEAD_REVISION
 
 
 def test_one_confirmation_can_create_only_one_order(engine):

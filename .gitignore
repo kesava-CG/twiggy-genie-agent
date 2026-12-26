@@ -28,3 +28,5 @@ id_ed25519.*
 # Official hackathon dataset. Keep the files locally after download; do not commit them.
 twiggy_genie_v1/*
 !twiggy_genie_v1/.gitkeep
+1797832421911-twiggy_genie_v1.zip
+1797832421911-twiggy_genie_v1*.zip

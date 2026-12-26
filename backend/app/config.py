@@ -1,8 +1,10 @@
 """Application settings loaded from environment variables."""
 
+import ipaddress
 from pathlib import Path
+from urllib.parse import urlparse
 
-from pydantic import ValidationError, field_validator
+from pydantic import ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -86,6 +88,13 @@ class Settings(BaseSettings):
     genie_llm_timeout_seconds: float = 60
     genie_llm_max_context_chars: int = 12000
     genie_llm_max_output_chars: int = 4000
+    app_env: str = "development"
+    public_origin: str = "http://127.0.0.1:8000"
+    mcp_allowed_hosts: str | None = None
+    mcp_issuer_url: str | None = None
+    mcp_resource_server_url: str | None = None
+    trust_proxy_headers: bool = False
+    forwarded_allow_ips: str = "127.0.0.1"
 
     @field_validator("dataset_dir", mode="before")
     @classmethod
@@ -234,6 +243,179 @@ class Settings(BaseSettings):
         if value < 1:
             raise ValueError("GENIE_LLM_MAX_OUTPUT_CHARS must be at least 1")
         return value
+
+    @field_validator("app_env", mode="before")
+    @classmethod
+    def empty_app_env_uses_development(cls, value: object) -> object:
+        if value is None or value == "":
+            return "development"
+        return value
+
+    @field_validator("app_env")
+    @classmethod
+    def app_env_is_supported(cls, value: str) -> str:
+        env = value.strip().lower()
+        if env not in {"development", "production"}:
+            raise ValueError("APP_ENV must be development or production")
+        return env
+
+    @field_validator("public_origin", mode="before")
+    @classmethod
+    def empty_public_origin_uses_local(cls, value: object) -> object:
+        if value is None or value == "":
+            return "http://127.0.0.1:8000"
+        return value
+
+    @field_validator("public_origin")
+    @classmethod
+    def public_origin_is_an_http_origin(cls, value: str) -> str:
+        return _normalize_origin(value, "PUBLIC_ORIGIN")
+
+    @field_validator(
+        "mcp_allowed_hosts",
+        "mcp_issuer_url",
+        "mcp_resource_server_url",
+        mode="before",
+    )
+    @classmethod
+    def empty_mcp_setting_is_unset(cls, value: object) -> object:
+        if value is None:
+            return None
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("mcp_issuer_url")
+    @classmethod
+    def mcp_issuer_is_an_http_origin(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return _normalize_origin(value, "MCP_ISSUER_URL")
+
+    @field_validator("mcp_resource_server_url")
+    @classmethod
+    def mcp_resource_is_an_http_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        parsed = urlparse(value.strip())
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc or parsed.query or parsed.fragment:
+            raise ValueError("MCP_RESOURCE_SERVER_URL must be an http or https URL")
+        return value.strip().rstrip("/")
+
+    @field_validator("forwarded_allow_ips", mode="before")
+    @classmethod
+    def empty_forwarded_allow_ips_uses_local(cls, value: object) -> object:
+        if value is None or value == "":
+            return "127.0.0.1"
+        return value
+
+    @field_validator("forwarded_allow_ips")
+    @classmethod
+    def production_forwarded_allow_ips_are_explicit(cls, value: str, info) -> str:
+        if info.data.get("app_env") == "production":
+            return _production_forwarded_allow_ips(value)
+        return value
+
+    @model_validator(mode="after")
+    def production_requires_explicit_sarvam(self) -> Settings:
+        if self.app_env != "production":
+            return self
+        if self.genie_llm_provider != "sarvam":
+            raise ValueError("Production requires GENIE_LLM_PROVIDER=sarvam")
+        if usable_sarvam_api_key(self.sarvam_api_key) is None:
+            raise ValueError("Production requires SARVAM_API_KEY")
+        if not self.public_origin.startswith("https://"):
+            raise ValueError("Production PUBLIC_ORIGIN must use https")
+        if not self.resolved_mcp_issuer_url.startswith("https://"):
+            raise ValueError("Production MCP_ISSUER_URL must use https")
+        if not self.resolved_mcp_resource_server_url.startswith("https://"):
+            raise ValueError("Production MCP_RESOURCE_SERVER_URL must use https")
+        return self
+
+    @property
+    def resolved_mcp_issuer_url(self) -> str:
+        return self.mcp_issuer_url or self.public_origin
+
+    @property
+    def resolved_mcp_resource_server_url(self) -> str:
+        return self.mcp_resource_server_url or f"{self.public_origin}/mcp"
+
+    @property
+    def trusted_host_list(self) -> list[str]:
+        """Exact hosts for Starlette. MCP keeps its own port-wildcard allowlist."""
+        hosts: list[str] = []
+        for item in self.mcp_allowed_host_list:
+            host = item.removesuffix(":*")
+            if host and host not in hosts:
+                hosts.append(host)
+        return hosts
+
+    @property
+    def mcp_allowed_host_list(self) -> list[str]:
+        if self.mcp_allowed_hosts:
+            return [item.strip() for item in self.mcp_allowed_hosts.split(",") if item.strip()]
+        if self.app_env == "development" and self.public_origin == "http://127.0.0.1:8000":
+            return ["127.0.0.1:*", "localhost:*", "[::1]:*", "testserver", "testserver:*"]
+        return _hosts_for_origin(self.public_origin)
+
+    @property
+    def mcp_allowed_origin_list(self) -> list[str]:
+        if self.app_env == "development" and self.public_origin == "http://127.0.0.1:8000":
+            return [
+                "http://127.0.0.1:*",
+                "http://localhost:*",
+                "http://[::1]:*",
+                "http://testserver",
+                "http://testserver:*",
+            ]
+        origin = self.public_origin
+        parsed = urlparse(origin)
+        hosts = [origin]
+        if parsed.port is not None and parsed.hostname:
+            hosts.append(f"{parsed.scheme}://{parsed.hostname}:*")
+        return hosts
+
+
+def _production_forwarded_allow_ips(value: str) -> str:
+    """Accept only explicit proxy IP addresses or CIDRs in production."""
+    entries = [item.strip() for item in value.split(",") if item.strip()]
+    if not entries:
+        raise ValueError("FORWARDED_ALLOW_IPS must list proxy IP addresses or CIDRs")
+    normalized: list[str] = []
+    for item in entries:
+        if item == "*":
+            raise ValueError("Production FORWARDED_ALLOW_IPS must not be *")
+        try:
+            if "/" in item:
+                ipaddress.ip_network(item, strict=False)
+            else:
+                ipaddress.ip_address(item)
+        except ValueError as exc:
+            raise ValueError(
+                "Production FORWARDED_ALLOW_IPS must list proxy IP addresses or CIDRs"
+            ) from exc
+        normalized.append(item)
+    return ",".join(normalized)
+
+
+def _normalize_origin(value: str, field_name: str) -> str:
+    origin = value.strip().rstrip("/")
+    parsed = urlparse(origin)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc or parsed.path or parsed.query:
+        raise ValueError(f"{field_name} must be an http or https origin")
+    return origin
+
+
+def _hosts_for_origin(origin: str) -> list[str]:
+    parsed = urlparse(origin)
+    hostname = parsed.hostname
+    if not hostname:
+        raise ValueError("PUBLIC_ORIGIN must include a host")
+    host = f"[{hostname}]" if ":" in hostname else hostname
+    hosts = [host, f"{host}:*"]
+    if parsed.port is not None:
+        hosts.append(f"{host}:{parsed.port}")
+    return hosts
 
 
 def get_settings() -> Settings:

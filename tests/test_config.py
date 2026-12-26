@@ -190,6 +190,101 @@ def test_settings_treat_blank_and_placeholder_sarvam_keys_as_unset(monkeypatch):
     assert settings.sarvam_api_key is None
 
 
+def _production_env(monkeypatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("PUBLIC_ORIGIN", "https://twiggy.example")
+    monkeypatch.setenv("GENIE_LLM_PROVIDER", "sarvam")
+    monkeypatch.setenv("SARVAM_API_KEY", "test-only-sarvam-api-key-not-for-production")
+    monkeypatch.setenv("SARVAM_MODEL", "sarvam-105b")
+
+
+def test_local_settings_keep_forwarded_ip_default(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.delenv("FORWARDED_ALLOW_IPS", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.app_env == "development"
+    assert settings.forwarded_allow_ips == "127.0.0.1"
+    assert settings.trust_proxy_headers is False
+
+
+def test_production_accepts_proxy_ips_and_cidrs(monkeypatch):
+    _production_env(monkeypatch)
+    monkeypatch.setenv("FORWARDED_ALLOW_IPS", "127.0.0.1, 10.0.0.0/8, ::1")
+    settings = Settings(_env_file=None)
+    assert settings.forwarded_allow_ips == "127.0.0.1,10.0.0.0/8,::1"
+
+
+def test_production_rejects_wildcard_and_non_proxy_forwarded_ips(monkeypatch):
+    _production_env(monkeypatch)
+    monkeypatch.setenv("FORWARDED_ALLOW_IPS", "*")
+    with pytest.raises(ValidationError, match="FORWARDED_ALLOW_IPS"):
+        Settings(_env_file=None)
+
+    _production_env(monkeypatch)
+    monkeypatch.setenv("FORWARDED_ALLOW_IPS", "proxy.internal")
+    with pytest.raises(ValidationError, match="FORWARDED_ALLOW_IPS"):
+        Settings(_env_file=None)
+
+
+def test_local_settings_keep_localhost_mcp_defaults(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
+    monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.delenv("PUBLIC_ORIGIN", raising=False)
+    monkeypatch.delenv("MCP_ALLOWED_HOSTS", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.app_env == "development"
+    assert settings.public_origin == "http://127.0.0.1:8000"
+    assert settings.resolved_mcp_issuer_url == "http://127.0.0.1:8000"
+    assert settings.resolved_mcp_resource_server_url == "http://127.0.0.1:8000/mcp"
+    assert "127.0.0.1:*" in settings.mcp_allowed_host_list
+    assert settings.trust_proxy_headers is False
+
+
+def test_production_settings_require_explicit_sarvam(monkeypatch):
+    _production_env(monkeypatch)
+    settings = Settings(_env_file=None)
+    assert settings.genie_llm_provider == "sarvam"
+    assert settings.resolved_mcp_issuer_url == "https://twiggy.example"
+    assert settings.resolved_mcp_resource_server_url == "https://twiggy.example/mcp"
+    assert "twiggy.example" in settings.mcp_allowed_host_list
+
+    monkeypatch.delenv("GENIE_LLM_PROVIDER", raising=False)
+    with pytest.raises(ValidationError, match="GENIE_LLM_PROVIDER=sarvam"):
+        Settings(_env_file=None)
+
+    monkeypatch.setenv("GENIE_LLM_PROVIDER", "gemini")
+    with pytest.raises(ValidationError, match="GENIE_LLM_PROVIDER=sarvam"):
+        Settings(_env_file=None)
+
+
+def test_production_settings_reject_http_origin_and_missing_sarvam_key(monkeypatch):
+    _production_env(monkeypatch)
+    monkeypatch.setenv("PUBLIC_ORIGIN", "http://twiggy.example")
+    with pytest.raises(ValidationError, match="https"):
+        Settings(_env_file=None)
+
+    _production_env(monkeypatch)
+    monkeypatch.setenv("SARVAM_API_KEY", "<sarvam-api-key>")
+    with pytest.raises(ValidationError, match="SARVAM_API_KEY"):
+        Settings(_env_file=None)
+
+
+def test_production_settings_error_omits_secrets(monkeypatch):
+    _production_env(monkeypatch)
+    monkeypatch.setenv("GENIE_LLM_PROVIDER", "")
+    with pytest.raises(ConfigurationError) as caught:
+        get_settings()
+    message = str(caught.value)
+    assert "test-only-sarvam-api-key-not-for-production" not in message
+    assert TEST_JWT_SECRET not in message
+    assert "postgresql" not in message
+
+
 def test_settings_reject_unknown_llm_provider(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", TEST_DATABASE_URL)
     monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)

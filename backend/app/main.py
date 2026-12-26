@@ -7,11 +7,18 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from mcp.server.transport_security import TransportSecuritySettings
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.routing import Route
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from backend.app.api.routes import router
 from backend.app.config import ConfigurationError, get_settings
+from backend.app.deps import get_session_factory
 from backend.app.errors import CommerceError
+from backend.app.frontend import mount_frontend
 from backend.app.genie.api import router as genie_router
 from backend.app.genie.idempotency import IdempotencyStore
 from backend.app.genie.memory import ConversationStore
@@ -85,22 +92,34 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     app = FastAPI(title="Twiggy Commerce API", lifespan=lifespan)
     settings = get_settings()
+    session_factory = get_session_factory()
+    app.state.db_session_factory = session_factory
     app.state.genie_store = ConversationStore(
         ttl_minutes=settings.genie_conversation_ttl_minutes,
         max_messages=settings.genie_max_history_messages,
+        session_factory=session_factory,
     )
     app.state.genie_idempotency = IdempotencyStore(
         ttl_minutes=settings.genie_idempotency_ttl_minutes,
         max_records=settings.genie_max_idempotency_records,
+        session_factory=session_factory,
     )
-    app.state.genie_tool_journal = ToolJournal()
+    app.state.genie_tool_journal = ToolJournal(session_factory=session_factory)
     app.state.genie_mcp_factory = None
     app.state.genie_llm = build_llm_provider(settings)
     app.include_router(router)
     app.include_router(genie_router)
     mcp_server = create_mcp_server(app)
     app.state.mcp_server = mcp_server
-    mcp_http = mcp_server.streamable_http_app(streamable_http_path="/mcp", host="127.0.0.1")
+    mcp_http = mcp_server.streamable_http_app(
+        streamable_http_path="/mcp",
+        host="0.0.0.0" if settings.app_env == "production" else "127.0.0.1",
+        transport_security=TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=settings.mcp_allowed_host_list,
+            allowed_origins=settings.mcp_allowed_origin_list,
+        ),
+    )
     app.router.routes.append(
         Route("/mcp", endpoint=mcp_http, methods=["GET", "POST", "DELETE"])
     )
@@ -121,6 +140,29 @@ def create_app() -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.get("/health/ready")
+    def ready(request: Request):
+        factory = getattr(request.app.state, "db_session_factory", None) or get_session_factory()
+        try:
+            session = factory()
+            try:
+                session.execute(text("SELECT 1"))
+            finally:
+                session.close()
+        except SQLAlchemyError:
+            logger.error("Readiness check failed")
+            return JSONResponse(status_code=503, content={"status": "unavailable"})
+        return {"status": "ready"}
+
+    if settings.trust_proxy_headers or settings.app_env == "production":
+        app.add_middleware(
+            ProxyHeadersMiddleware,
+            trusted_hosts=settings.forwarded_allow_ips,
+        )
+    if settings.app_env == "production":
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_host_list)
+
+    mount_frontend(app)
     return app
 
 

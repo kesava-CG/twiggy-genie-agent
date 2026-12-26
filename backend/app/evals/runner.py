@@ -36,6 +36,10 @@ from backend.app.models import (
     Cart,
     CartItem,
     Dish,
+    GenieConversation,
+    GenieIdempotencyRecord,
+    GenieMessage,
+    GenieToolJournalEntry,
     Order,
     OrderConfirmation,
     OrderItem,
@@ -115,7 +119,19 @@ def prepare_evaluation_database(database_url: str) -> sessionmaker[Session]:
 
 
 def _clear_evaluation_activity(session: Session) -> None:
-    for model in (OrderItem, Order, OrderConfirmation, CartItem, Cart, Profile, User):
+    for model in (
+        GenieToolJournalEntry,
+        GenieMessage,
+        GenieConversation,
+        GenieIdempotencyRecord,
+        OrderItem,
+        Order,
+        OrderConfirmation,
+        CartItem,
+        Cart,
+        Profile,
+        User,
+    ):
         session.execute(delete(model))
 
 
