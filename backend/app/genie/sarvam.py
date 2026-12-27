@@ -8,7 +8,7 @@ import logging
 import random
 import time
 from dataclasses import replace
-from typing import Any, Self
+from typing import Any, NoReturn, Self
 
 import httpx
 from sarvamai import AsyncSarvamAI
@@ -251,12 +251,14 @@ def validate_sarvam_turn(response: Any, *, model: str, max_output_chars: int) ->
     choice = _first_choice(response)
     finish_reason = _finish_reason(choice)
     message = getattr(choice, "message", None)
-    if finish_reason == "content_filter" or message is None:
-        raise GenieLlmOutputError(_OUTPUT)
+    if finish_reason == "content_filter":
+        _reject_turn("content_filter")
+    if message is None:
+        _reject_turn("missing_message")
     proposals = _parse_proposals(message)
     if proposals:
         if len(proposals) > MAX_PROPOSALS_PER_TURN:
-            raise GenieLlmOutputError(_OUTPUT)
+            _reject_turn(f"excessive_tool_calls count={len(proposals)}")
         return LlmTurnResult(
             kind="tool_calls",
             model=model,
@@ -264,11 +266,15 @@ def validate_sarvam_turn(response: Any, *, model: str, max_output_chars: int) ->
             proposals=proposals,
             replay_content=_assistant_replay(message, proposals),
         )
+    if not finish_reason:
+        _reject_turn("missing_finish_reason")
     if finish_reason != "stop":
-        raise GenieLlmOutputError(_OUTPUT)
+        _reject_turn(f"invalid_finish_reason reason={_safe_reason(finish_reason)}")
     cleaned = redact(_message_text(message)).strip()
-    if not cleaned or len(cleaned) > max_output_chars:
-        raise GenieLlmOutputError(_OUTPUT)
+    if not cleaned:
+        _reject_turn("empty_content")
+    if len(cleaned) > max_output_chars:
+        _reject_turn("content_too_long")
     return LlmTurnResult(
         kind="text",
         text=cleaned,
@@ -276,6 +282,17 @@ def validate_sarvam_turn(response: Any, *, model: str, max_output_chars: int) ->
         finish_reason=finish_reason,
         replay_content={"role": "assistant", "content": cleaned},
     )
+
+
+def _reject_turn(reason: str) -> NoReturn:
+    """Log why a Sarvam turn was rejected. The provider body is never logged."""
+    logger.info("Sarvam turn rejected: %s", reason)
+    raise GenieLlmOutputError(_OUTPUT)
+
+
+def _safe_reason(reason: str) -> str:
+    cleaned = "".join(char for char in reason if char.isalnum() or char in {"_", "-"})
+    return cleaned[:32] or "unknown"
 
 
 def read_sarvam_usage(response: Any) -> tuple[int | None, int | None]:
@@ -461,9 +478,9 @@ def _parse_proposals(message: Any) -> tuple[ToolProposal, ...]:
         function = getattr(call, "function", None)
         name = getattr(function, "name", None) if function is not None else None
         if not isinstance(call_id, str) or not call_id or call_id in seen:
-            raise GenieLlmOutputError(_OUTPUT)
+            _reject_turn("malformed_tool_proposal")
         if not isinstance(name, str) or not name.strip():
-            raise GenieLlmOutputError(_OUTPUT)
+            _reject_turn("malformed_tool_proposal")
         seen.add(call_id)
         proposals.append(
             ToolProposal(
@@ -481,13 +498,13 @@ def _parse_arguments(raw: object) -> dict[str, Any]:
     if isinstance(raw, dict):
         return dict(raw)
     if not isinstance(raw, str):
-        raise GenieLlmOutputError(_OUTPUT)
+        _reject_turn("invalid_argument_structure")
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError:
-        raise GenieLlmOutputError(_OUTPUT) from None
+        _reject_turn("invalid_argument_structure")
     if not isinstance(parsed, dict):
-        raise GenieLlmOutputError(_OUTPUT)
+        _reject_turn("invalid_argument_structure")
     return parsed
 
 
@@ -523,7 +540,7 @@ def _assistant_replay(message: Any, proposals: tuple[ToolProposal, ...]) -> dict
 def _first_choice(response: Any) -> Any:
     choices = getattr(response, "choices", None) or []
     if not choices:
-        raise GenieLlmOutputError(_OUTPUT)
+        _reject_turn("missing_choice")
     return choices[0]
 
 

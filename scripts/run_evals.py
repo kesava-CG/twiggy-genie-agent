@@ -10,24 +10,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.evals.runner import run_evaluation
+from backend.app.evals.runner import default_evaluation_output, run_evaluation
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate all 40 official Genie intents.")
-    parser.add_argument("--mode", choices=("live", "mock"), default="live")
-    parser.add_argument("--output", type=Path, default=ROOT / "evals" / "m6_results.json")
+    parser.add_argument("--mode", choices=("live", "gemini", "sarvam", "mock"), default="live")
+    parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--retry-failed", action="store_true")
     parser.add_argument("--concurrency", type=int, default=1)
+    parser.add_argument("--intent-ids", default=None)
+    parser.add_argument("--stop-before-confirmation", action="store_true")
     args = parser.parse_args()
+    output_path = args.output or default_evaluation_output(args.mode)
     payload = asyncio.run(
         run_evaluation(
             mode=args.mode,
-            output_path=args.output,
+            output_path=output_path,
             resume=args.resume,
             concurrency=args.concurrency,
             retry_failed=args.retry_failed,
+            intent_ids=args.intent_ids,
+            stop_before_confirmation=args.stop_before_confirmation,
         )
     )
     summary = payload["summary"]

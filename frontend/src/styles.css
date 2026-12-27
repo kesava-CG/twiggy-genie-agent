@@ -95,6 +95,26 @@ textarea {
   width: min(560px, 100%);
 }
 
+.onboarding-card h1 {
+  margin-bottom: 12px;
+}
+
+.onboarding-hear {
+  margin-top: 16px;
+}
+
+.onboarding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.onboarding-actions .button {
+  min-width: 160px;
+  flex: 1 1 160px;
+}
+
 .page-heading,
 .card-topline,
 .actions,
@@ -278,6 +298,57 @@ textarea {
   background: #f3eee4;
 }
 
+.genie-welcome {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid #d7c7a8;
+  border-radius: 12px;
+  background: #fbf6ec;
+}
+
+.voice-panel {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid #eadfcd;
+  border-radius: 16px;
+  background: #fffdf8;
+}
+
+.mic-button {
+  width: 96px;
+  height: 96px;
+  border: 0;
+  border-radius: 50%;
+  background: #1f5b45;
+  color: #f7f3ea;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.mic-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mic-button.is-recording {
+  background: #9b2f2f;
+}
+
+.voice-status,
+.recognized {
+  margin: 0;
+  text-align: center;
+}
+
+.recognized {
+  max-width: 36rem;
+}
+
 .search-field {
   margin-bottom: 16px;
 }
@@ -300,5 +371,25 @@ textarea {
   .table {
     display: block;
     overflow-x: auto;
+  }
+
+  .mic-button {
+    width: 112px;
+    height: 112px;
+  }
+
+  .voice-panel,
+  .genie-welcome {
+    padding: 14px;
+  }
+
+  .onboarding-actions {
+    flex-direction: column;
+  }
+
+  .onboarding-actions .button {
+    width: 100%;
+    flex: none;
+    min-width: 0;
   }
 }

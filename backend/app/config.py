@@ -11,8 +11,19 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MIN_JWT_SECRET_LENGTH = 32
 DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
 DEFAULT_SARVAM_MODEL = "sarvam-105b"
+DEFAULT_SARVAM_STT_MODEL = "saaras:v4"
+DEFAULT_SARVAM_TTS_MODEL = "bulbul:v4-flash"
+DEFAULT_SARVAM_STT_MODE = "codemix"
+DEFAULT_SARVAM_STT_LANGUAGE = "unknown"
+DEFAULT_SARVAM_SPEECH_TIMEOUT_SECONDS = 30.0
+DEFAULT_GENIE_VOICE_MAX_AUDIO_BYTES = 2_000_000
+DEFAULT_GENIE_VOICE_MAX_SECONDS = 25
 DEFAULT_GENIE_LLM_PROVIDER = "gemini"
 _GENIE_LLM_PROVIDERS = frozenset({"gemini", "sarvam"})
+_SARVAM_STT_MODELS = frozenset({DEFAULT_SARVAM_STT_MODEL})
+_SARVAM_TTS_MODELS = frozenset({DEFAULT_SARVAM_TTS_MODEL})
+_SARVAM_STT_MODES = frozenset({"transcribe", "translate", "verbatim", "translit", "codemix"})
+_SARVAM_STT_LANGUAGES = frozenset({"unknown", "en-IN", "te-IN"})
 _GEMINI_KEY_PLACEHOLDERS = {
     "<gemini-api-key>",
     "gemini-api-key",
@@ -79,6 +90,13 @@ class Settings(BaseSettings):
     gemini_model: str = DEFAULT_GEMINI_MODEL
     sarvam_api_key: str | None = None
     sarvam_model: str = DEFAULT_SARVAM_MODEL
+    sarvam_stt_model: str = DEFAULT_SARVAM_STT_MODEL
+    sarvam_tts_model: str = DEFAULT_SARVAM_TTS_MODEL
+    sarvam_stt_mode: str = DEFAULT_SARVAM_STT_MODE
+    sarvam_stt_language: str = DEFAULT_SARVAM_STT_LANGUAGE
+    sarvam_speech_timeout_seconds: float = DEFAULT_SARVAM_SPEECH_TIMEOUT_SECONDS
+    genie_voice_max_audio_bytes: int = DEFAULT_GENIE_VOICE_MAX_AUDIO_BYTES
+    genie_voice_max_seconds: int = DEFAULT_GENIE_VOICE_MAX_SECONDS
     genie_llm_provider: str = DEFAULT_GENIE_LLM_PROVIDER
     genie_conversation_ttl_minutes: int = 30
     genie_max_history_messages: int = 20
@@ -172,6 +190,104 @@ class Settings(BaseSettings):
         if not model:
             raise ValueError("SARVAM_MODEL is required")
         return model
+
+    @field_validator("sarvam_stt_model", mode="before")
+    @classmethod
+    def empty_sarvam_stt_model_uses_default(cls, value: object) -> object:
+        if value is None or value == "":
+            return DEFAULT_SARVAM_STT_MODEL
+        return value
+
+    @field_validator("sarvam_stt_model")
+    @classmethod
+    def sarvam_stt_model_is_supported(cls, value: str) -> str:
+        model = value.strip()
+        if model not in _SARVAM_STT_MODELS:
+            raise ValueError("SARVAM_STT_MODEL must be saaras:v4")
+        return model
+
+    @field_validator("sarvam_tts_model", mode="before")
+    @classmethod
+    def empty_sarvam_tts_model_uses_default(cls, value: object) -> object:
+        if value is None or value == "":
+            return DEFAULT_SARVAM_TTS_MODEL
+        return value
+
+    @field_validator("sarvam_tts_model")
+    @classmethod
+    def sarvam_tts_model_is_supported(cls, value: str) -> str:
+        model = value.strip()
+        if model not in _SARVAM_TTS_MODELS:
+            raise ValueError("SARVAM_TTS_MODEL must be bulbul:v4-flash")
+        return model
+
+    @field_validator("sarvam_stt_mode", mode="before")
+    @classmethod
+    def empty_sarvam_stt_mode_uses_default(cls, value: object) -> object:
+        if value is None or value == "":
+            return DEFAULT_SARVAM_STT_MODE
+        return value
+
+    @field_validator("sarvam_stt_mode")
+    @classmethod
+    def sarvam_stt_mode_is_supported(cls, value: str) -> str:
+        mode = value.strip().lower()
+        if mode not in _SARVAM_STT_MODES:
+            raise ValueError("SARVAM_STT_MODE is not a supported Saaras mode")
+        return mode
+
+    @field_validator("sarvam_stt_language", mode="before")
+    @classmethod
+    def empty_sarvam_stt_language_uses_default(cls, value: object) -> object:
+        if value is None or value == "":
+            return DEFAULT_SARVAM_STT_LANGUAGE
+        return value
+
+    @field_validator("sarvam_stt_language")
+    @classmethod
+    def sarvam_stt_language_is_supported(cls, value: str) -> str:
+        language = value.strip()
+        if language not in _SARVAM_STT_LANGUAGES:
+            raise ValueError("SARVAM_STT_LANGUAGE must be unknown, en-IN, or te-IN")
+        return language
+
+    @field_validator(
+        "sarvam_speech_timeout_seconds",
+        "genie_voice_max_audio_bytes",
+        "genie_voice_max_seconds",
+        mode="before",
+    )
+    @classmethod
+    def empty_speech_limit_uses_default(cls, value: object, info) -> object:
+        if value is None or value == "":
+            defaults = {
+                "sarvam_speech_timeout_seconds": DEFAULT_SARVAM_SPEECH_TIMEOUT_SECONDS,
+                "genie_voice_max_audio_bytes": DEFAULT_GENIE_VOICE_MAX_AUDIO_BYTES,
+                "genie_voice_max_seconds": DEFAULT_GENIE_VOICE_MAX_SECONDS,
+            }
+            return defaults[info.field_name]
+        return value
+
+    @field_validator("sarvam_speech_timeout_seconds")
+    @classmethod
+    def speech_timeout_is_positive(cls, value: float) -> float:
+        if value <= 0:
+            raise ValueError("SARVAM_SPEECH_TIMEOUT_SECONDS must be greater than 0")
+        return value
+
+    @field_validator("genie_voice_max_audio_bytes")
+    @classmethod
+    def voice_audio_limit_is_positive(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("GENIE_VOICE_MAX_AUDIO_BYTES must be at least 1")
+        return value
+
+    @field_validator("genie_voice_max_seconds")
+    @classmethod
+    def voice_duration_limit_is_supported(cls, value: int) -> int:
+        if value < 1 or value > 30:
+            raise ValueError("GENIE_VOICE_MAX_SECONDS must be between 1 and 30")
+        return value
 
     @field_validator("genie_llm_provider", mode="before")
     @classmethod

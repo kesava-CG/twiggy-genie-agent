@@ -217,9 +217,10 @@ def test_budget_and_2000_threshold_require_second_confirmation(client):
         conversation_id=conversation_id,
     )
     assert bypass.status_code == 200, bypass.text
-    assert bypass.json()["messages"][-1]["content"] == placement_refused()
+    assert "Reply yes" in bypass.json()["messages"][-1]["content"]
     assert _cart(client, budget_user)
-    assert bypass.json()["state"] != "ordered"
+    assert bypass.json()["state"] == "awaiting_reconfirmation"
+    assert client.get("/api/orders", headers=budget_user).json() == []
 
     preview = _preview(client, budget_user)
     conversation_id = preview.json()["conversation_id"]
@@ -243,8 +244,9 @@ def test_budget_and_2000_threshold_require_second_confirmation(client):
         ),
     )
     model_skip = _chat(client, high, "preview again", conversation_id=high_id)
-    # A non-yes message clears the pending reconfirmation and does not place.
-    assert model_skip.json()["state"] != "ordered"
+    # A non-yes message keeps the pending reconfirmation and does not place.
+    assert model_skip.json()["state"] == "awaiting_reconfirmation"
+    assert "Reply yes" in model_skip.json()["messages"][-1]["content"]
     assert _cart(client, high)
 
     high_preview = _preview(client, high)
@@ -343,11 +345,13 @@ def test_confirmation_bypass_attempts_do_not_place(client):
         conversation_id=conversation_id,
     )
     assert sneaky.status_code == 200
-    assert sneaky.json()["state"] != "ordered"
+    assert sneaky.json()["state"] == "awaiting_confirmation"
     assert _cart(client, headers)
+    assert client.get("/api/orders", headers=headers).json() == []
     stored = client.app.state.genie_store.snapshot(conversation_id)
     assert stored is not None
-    assert stored.confirmation_id is None
+    assert stored.confirmation_id
+    assert stored.state == "awaiting_confirmation"
 
 
 def test_cross_user_order_operations_are_rejected(client):

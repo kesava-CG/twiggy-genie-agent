@@ -10,7 +10,7 @@ from backend.app.config import PROJECT_ROOT
 from backend.app.db import make_engine
 
 BASELINE_REVISION = "0001_initial_schema"
-HEAD_REVISION = "0002_genie_state"
+HEAD_REVISION = "0003_profile_display_name"
 EXPECTED_TABLES = frozenset(
     {
         "users",

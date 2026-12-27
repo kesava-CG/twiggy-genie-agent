@@ -22,7 +22,7 @@ async def handle_chat(
     token: str,
     orchestrator: GenieOrchestrator | None,
 ) -> GenieChatResponse:
-    fingerprint = request_fingerprint(body.message, body.conversation_id)
+    fingerprint = request_fingerprint(body.message, body.conversation_id, body.language_code)
     # Idempotency lock first, then the conversation lock. Both stay held until
     # the assistant reply and the idempotency result are stored.
     async with idempotency.async_lock_for(user_id, idempotency_key):
@@ -59,6 +59,7 @@ async def handle_chat(
                     token=token,
                     user_id=user_id,
                     idempotency_key=idempotency_key,
+                    language_code=body.language_code,
                 )
             )
             store.apply_ordering_state(conversation.id, user_id, conversation)

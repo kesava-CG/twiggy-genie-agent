@@ -8,6 +8,8 @@ from typing import Any, Literal
 from backend.app.genie.llm_context import DEFAULT_SYSTEM_INSTRUCTION, LlmMessage
 
 MAX_PROPOSALS_PER_TURN = 3
+# Model generate_turn calls allowed while handling one user message.
+# This is not a conversation-length limit. Later user messages start a new loop.
 MAX_MODEL_TURNS = 4
 MAX_MCP_CALLS = 6
 

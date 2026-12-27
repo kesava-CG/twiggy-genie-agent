@@ -18,7 +18,11 @@ from backend.app.genie.llm import (
     validate_model_response,
     validate_model_turn,
 )
-from backend.app.genie.llm_context import build_llm_messages, sanitize_context_text
+from backend.app.genie.llm_context import (
+    build_llm_messages,
+    conversation_for_model,
+    sanitize_context_text,
+)
 from backend.app.genie.llm_errors import (
     GenieLlmAuthError,
     GenieLlmConfigError,
@@ -176,6 +180,28 @@ def test_context_role_conversion_preserves_order():
     assert request.messages == messages
     assert request.system_instruction
     assert request.system_instruction not in {message.content for message in messages}
+
+
+def test_context_omits_earlier_failed_user_turns_but_keeps_the_current_turn():
+    conversation = _conversation(
+        ("user", "I want chicken biryani"),
+        ("assistant", "Your profile is veg."),
+        ("user", "failed telugu order"),
+        ("user", "failed second order"),
+        ("user", "Okay then, order a veg biryani for me."),
+    )
+    messages = build_llm_messages(
+        conversation_for_model(conversation),
+        max_messages=20,
+        max_chars=12000,
+    )
+    assert [message.content for message in messages] == [
+        "I want chicken biryani",
+        "Your profile is veg.",
+        "Okay then, order a veg biryani for me.",
+    ]
+    stored = build_llm_messages(conversation, max_messages=20, max_chars=12000)
+    assert "failed telugu order" in [message.content for message in stored]
 
 
 def test_context_truncation_drops_oldest_messages_first():

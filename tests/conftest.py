@@ -39,6 +39,21 @@ from backend.app.models import (
 from backend.app.services.dataset_loader import catalogue_counts, load_dataset, read_catalogue
 
 
+class _BlockedSpeechProvider:
+    """Keep the automated suite from making live Sarvam speech calls."""
+
+    async def transcribe(self, *args, **kwargs):
+        raise RuntimeError("Live speech transcription is disabled in tests")
+
+    async def synthesize(self, *args, **kwargs):
+        raise RuntimeError("Live speech synthesis is disabled in tests")
+
+    async def synthesize_stream(self, *args, **kwargs):
+        raise RuntimeError("Live speech synthesis is disabled in tests")
+        if False:  # pragma: no cover
+            yield b""
+
+
 class _RepeatFakeLlm(FakeLlmProvider):
     """Keep returning a deterministic assistant reply during chat tests."""
 
@@ -102,6 +117,7 @@ def bind_test_genie_state(app, factory) -> None:
     )
     app.state.genie_tool_journal = ToolJournal(session_factory=factory)
     app.state.db_session_factory = factory
+    app.state.genie_speech = _BlockedSpeechProvider()
 
 
 def _clear_commerce_data(session: Session) -> None:

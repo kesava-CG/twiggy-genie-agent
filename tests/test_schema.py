@@ -29,6 +29,12 @@ def test_migrations_are_at_the_head_revision(engine):
     assert revision == HEAD_REVISION
 
 
+def test_profiles_include_an_optional_display_name(engine):
+    columns = {column["name"]: column for column in inspect(engine).get_columns("profiles")}
+    assert "display_name" in columns
+    assert columns["display_name"]["nullable"] is True
+
+
 def test_one_confirmation_can_create_only_one_order(engine):
     with engine.connect() as connection:
         rows = connection.execute(

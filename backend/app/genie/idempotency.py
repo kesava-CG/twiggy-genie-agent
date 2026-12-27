@@ -24,8 +24,14 @@ def _utc_now() -> datetime:
     return datetime.now(UTC)
 
 
-def request_fingerprint(message: str, conversation_id: str | None) -> str:
+def request_fingerprint(
+    message: str,
+    conversation_id: str | None,
+    language_code: str | None = None,
+) -> str:
     payload = f"{conversation_id or ''}\n{message}".encode()
+    if language_code:
+        payload = f"{conversation_id or ''}\n{message}\n{language_code}".encode()
     return hashlib.sha256(payload).hexdigest()
 
 

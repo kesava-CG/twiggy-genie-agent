@@ -20,10 +20,18 @@ from backend.app.services.guardrails import normalize_allergens
 from backend.app.services.location import city_centroid
 
 
+def normalize_display_name(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = " ".join(value.split())
+    return cleaned or None
+
+
 def _profile_response(user: User, profile: Profile) -> ProfileResponse:
     return ProfileResponse(
         user_id=user.id,
         email=user.email,
+        display_name=profile.display_name,
         diet=profile.diet,  # type: ignore[arg-type]
         allergens=list(profile.allergens),
         city=profile.city,
@@ -56,6 +64,7 @@ def register_user(session: Session, body: RegisterRequest) -> str:
     session.add(
         Profile(
             user_id=user.id,
+            display_name=normalize_display_name(body.display_name),
             diet=body.diet,
             allergens=allergens,
             city=body.city,
@@ -87,6 +96,7 @@ def create_eval_user(session: Session, body: EvalTokenRequest) -> str:
     session.add(
         Profile(
             user_id=user.id,
+            display_name=None,
             diet=body.diet,
             allergens=allergens,
             city=body.city,
@@ -111,6 +121,8 @@ def update_profile(session: Session, user: User, body: ProfileUpdate) -> Profile
     profile = session.get(Profile, user.id)
     if profile is None:
         raise CommerceError(404, "Profile not found")
+    if "display_name" in body.model_fields_set:
+        profile.display_name = normalize_display_name(body.display_name)
     if body.diet is not None:
         profile.diet = body.diet
     if body.allergens is not None:

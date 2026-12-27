@@ -47,6 +47,7 @@ class Profile(Base):
     )
 
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    display_name: Mapped[str | None] = mapped_column(String(80))
     diet: Mapped[str] = mapped_column(String(20), nullable=False)
     allergens: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
     city: Mapped[str] = mapped_column(String(40), nullable=False)

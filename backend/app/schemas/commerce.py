@@ -10,6 +10,7 @@ Diet = Literal["veg", "jain", "eggetarian", "nonveg"]
 class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+    display_name: str | None = Field(default=None, max_length=80)
     diet: Diet
     allergens: list[str] = Field(default_factory=list)
     city: str = Field(min_length=1, max_length=40)
@@ -36,6 +37,7 @@ class EvalTokenRequest(BaseModel):
 
 
 class ProfileUpdate(BaseModel):
+    display_name: str | None = Field(default=None, max_length=80)
     diet: Diet | None = None
     allergens: list[str] | None = None
     city: str | None = Field(default=None, min_length=1, max_length=40)
@@ -48,6 +50,7 @@ class ProfileUpdate(BaseModel):
 class ProfileResponse(BaseModel):
     user_id: str
     email: str | None
+    display_name: str | None
     diet: Diet
     allergens: list[str]
     city: str

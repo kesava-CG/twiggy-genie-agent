@@ -294,6 +294,66 @@ def test_sarvam_rejects_more_than_three_tool_calls():
 
 
 @pytest.mark.parametrize(
+    ("response", "reason"),
+    [
+        (_text_response(""), "empty_content"),
+        (_text_response("Try dosa.", finish_reason=""), "missing_finish_reason"),
+        (_text_response("Try dosa.", finish_reason="length"), "invalid_finish_reason"),
+        (
+            _tool_response(_tool_call("search_restaurants", "not-json", "call-1")),
+            "invalid_argument_structure",
+        ),
+        (
+            _tool_response(_tool_call("search_restaurants", "[]", "call-1")),
+            "invalid_argument_structure",
+        ),
+        (
+            _tool_response(_tool_call("search_restaurants", '{"city":"Bengaluru"}', "")),
+            "malformed_tool_proposal",
+        ),
+        (
+            _tool_response(
+                *[
+                    _tool_call("view_cart", "{}", f"call-{index}")
+                    for index in range(4)
+                ]
+            ),
+            "excessive_tool_calls",
+        ),
+    ],
+)
+def test_sarvam_rejection_logs_a_safe_reason(response, reason):
+    secret = "conversation-secret-should-not-be-logged"
+    if response.choices[0].message.content == "":
+        response.choices[0].message.reasoning_content = secret
+    records: list[str] = []
+
+    class _Capture(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            records.append(record.getMessage())
+
+    logger = logging.getLogger("twiggy")
+    handler = _Capture()
+    previous_level = logger.level
+    previous_disabled = logger.disabled
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+    logger.disabled = False
+    try:
+        with pytest.raises(GenieLlmOutputError):
+            validate_sarvam_turn(response, model="sarvam-105b", max_output_chars=4000)
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(previous_level)
+        logger.disabled = previous_disabled
+    combined = " ".join(records)
+    assert f"Sarvam turn rejected: {reason}" in combined
+    assert secret not in combined
+    assert TEST_SARVAM_KEY not in combined
+    assert "Try dosa." not in combined
+
+
+@pytest.mark.parametrize(
     "arguments",
     ["not-json", "[]", '"Bengaluru"', "1"],
 )

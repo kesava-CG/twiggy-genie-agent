@@ -5,10 +5,11 @@ This document describes a single-origin deployment. It does not create hosting r
 ## Target shape
 
 - One FastAPI process, one worker
-- React production build served by that process
+- React production build served by that process, including `guest-welcome.wav`
 - Managed PostgreSQL
 - HTTPS public origin
 - Sarvam 105B as the explicit provider
+- Sarvam Saaras V4 and Bulbul V4 Flash for authenticated voice routes
 - Secrets stored only in the host environment
 
 Render is the preferred candidate. Do not create a Render service, database, or paid resource until that choice is approved.
@@ -22,6 +23,10 @@ npm ci
 npm run build
 cd ..
 ```
+
+`requirements.txt` includes `sarvamai==0.1.52` for Saaras and Bulbul, and `python-multipart==0.0.37` for voice uploads.
+
+`npm run build` copies `frontend/public/guest-welcome.wav` into the production build. After the build, confirm that `frontend/dist/guest-welcome.wav` exists. FastAPI serves that file from the same origin as `/guest-welcome.wav` when `frontend/dist` is present. A missing file would leave Smart Onboarding without the guest welcome audio.
 
 The official dataset and its archive are not stored in git. Download the archive during the host build and leave it beside the application:
 
@@ -43,7 +48,7 @@ Archive SHA-256:
 
 ## Release
 
-Set the production environment variables from `ENVIRONMENT.md`, then run:
+Set the production environment variables from `ENVIRONMENT.md`, including the Sarvam speech names below, then run:
 
 ```powershell
 python scripts\release.py
@@ -68,6 +73,30 @@ python scripts\start_server.py
 
 `python scripts/start_server.py` is the production launch command. It binds `0.0.0.0` and reads `PORT`, defaulting to `8000`. It always starts exactly one worker and refuses `WEB_CONCURRENCY` or `UVICORN_WORKERS` values other than `1`. Multiple Uvicorn workers are unsupported because Genie conversation and idempotency locks remain in-process. Do not start production with `uvicorn --workers` greater than 1. In production it enables proxy headers and trusts `X-Forwarded-Proto` and `X-Forwarded-For` only from `FORWARDED_ALLOW_IPS`. Production accepts explicit proxy IP addresses or CIDRs only, and rejects `*`. `X-Forwarded-Host` is ignored. Trusted-host checks use the request `Host` header and the hostname from `PUBLIC_ORIGIN`.
 
+## Sarvam speech configuration
+
+Voice uses the same `SARVAM_API_KEY` as production Genie chat. Store the real key only in the host environment. Do not put a real key in this repository or in documentation.
+
+| Variable | Required or default value |
+| --- | --- |
+| `SARVAM_API_KEY` | Host-supplied Sarvam key. Production startup requires this name to be set |
+| `SARVAM_STT_MODEL` | `saaras:v4` |
+| `SARVAM_TTS_MODEL` | `bulbul:v4-flash` |
+| `SARVAM_STT_MODE` | `codemix` |
+| `SARVAM_STT_LANGUAGE` | `unknown`, `en-IN`, or `te-IN` |
+| `SARVAM_SPEECH_TIMEOUT_SECONDS` | `30` |
+| `GENIE_VOICE_MAX_AUDIO_BYTES` | `2000000` |
+| `GENIE_VOICE_MAX_SECONDS` | `25` |
+
+The same FastAPI process serves these authenticated voice routes:
+
+- `POST /api/genie/voice/welcome`
+- `POST /api/genie/voice/welcome/audio`
+- `POST /api/genie/voice/transcribe`
+- `POST /api/genie/voice/speak`
+
+A voice turn transcribes on `/api/genie/voice/transcribe`, then sends the transcript through the existing authenticated `/api/genie/chat` route. Spoken replies use `/api/genie/voice/speak`. These instructions describe the routes the application serves. They do not record a verified hosted voice deployment.
+
 ## Health checks
 
 - Liveness: `GET /health` returns `{"status":"ok"}`
@@ -79,17 +108,18 @@ Readiness responses do not include the database URL or credentials.
 
 Configure the host with:
 
-- Build command that installs Python dependencies and builds the frontend
+- Build command that installs Python dependencies and builds the frontend, including `guest-welcome.wav`
 - Release command `python scripts/release.py`
 - Start command `python scripts/start_server.py`
 - Health check path `/health/ready`
 - One instance and one worker
+- Host environment values for `SARVAM_API_KEY` and the Sarvam speech names listed above
 
 ## Render
 
 Do not create the Render service until hosting is approved. When it is approved, use:
 
-- Build command: install Python dependencies, build the frontend, and download `1797832421911-twiggy_genie_v1.zip` into the application directory
+- Build command: install Python dependencies, build the frontend so `frontend/dist/guest-welcome.wav` is present, and download `1797832421911-twiggy_genie_v1.zip` into the application directory
 - Release command: `python scripts/release.py`
 - Start command: `python scripts/start_server.py`
 - Health check path: `/health/ready`
@@ -117,4 +147,4 @@ Redeploy the previous application revision. If a migration must be reversed, res
 
 ## Not included
 
-This repository does not create cloud services, DNS records, or paid plans. Voice Genie is not part of the deployment.
+This repository does not create cloud services, DNS records, or paid plans. Voice Genie is part of the application served by that deployment shape. A hosted voice deployment has not been verified.

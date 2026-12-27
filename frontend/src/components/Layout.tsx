@@ -2,17 +2,17 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 
 export function Layout() {
-  const { profile, signOut } = useAuth();
+  const { profile } = useAuth();
   const navigate = useNavigate();
 
   return (
     <div className="app-shell">
       <header className="topbar">
-        <NavLink to="/" className="brand">
+        <NavLink to="/genie" className="brand">
           Twiggy Genie
         </NavLink>
         <nav className="nav">
-          <NavLink to="/">Restaurants</NavLink>
+          <NavLink to="/restaurants">Restaurants</NavLink>
           <NavLink to="/cart">Cart</NavLink>
           <NavLink to="/checkout">Order preview</NavLink>
           <NavLink to="/orders">Tracking</NavLink>
@@ -25,8 +25,7 @@ export function Layout() {
             type="button"
             className="button button-quiet"
             onClick={() => {
-              signOut();
-              navigate("/login");
+              navigate("/signed-out");
             }}
           >
             Sign out

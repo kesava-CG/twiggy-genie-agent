@@ -4,6 +4,256 @@ Twiggy Genie is a food-ordering app with a React frontend, a FastAPI Commerce AP
 
 Further detail is in [ARCHITECTURE.md](ARCHITECTURE.md), [DEPLOYMENT.md](DEPLOYMENT.md), [ENVIRONMENT.md](ENVIRONMENT.md), and [API_DOCUMENTATION.md](API_DOCUMENTATION.md).
 
+## Twiggy Genie — Evaluation, Safety and Validation
+
+This section separates four kinds of evidence. They are not interchangeable.
+
+| Evidence type | What it proves | What it does not prove |
+| --- | --- | --- |
+| Catalogue validation | The official dataset can satisfy a request, or correctly has no matching dish | That the live agent handled the request correctly |
+| Offline backend regression | Deterministic application, safety, scoring, and conversation rules hold in the test database | That a live customer intent passed |
+| Live Sarvam smoke evaluation | The real provider completed the saved smoke intents 3, 4 and 8 | That official intents 1–25 passed live |
+| Full live Sarvam intent evaluation | The saved 25-intent run produced the recorded replies, carts, and orders | That later corrections still pass until those intents are rerun live |
+
+No post-remediation full live Sarvam run of official intents 1–25 is saved in `evals/`. The original report remains `evals/m6_sarvam_25_results_20261227.json` and was not overwritten.
+
+### Catalogue validation
+
+This is catalogue validation, not live application evaluation and not a live Sarvam result.
+
+The saved report is `evals/catalogue_audit_20261227.json`. It records `live_evaluation: false` and `provider_calls: false`.
+
+| Measure | Saved catalogue result |
+| --- | --- |
+| Catalogue retrieval checks | 25 / 25 passed |
+| Restaurants | 120 |
+| Dishes | 3,000 |
+| Official intents checked | 25 |
+| Dataset hashes unchanged | Yes |
+| Catalogue validation | PASS |
+| Lookup time before indexing | 11636.646 ms |
+| Lookup time after indexing | 13.101 ms |
+
+Original official hashes recorded before and after the audit:
+
+| File | SHA-256 |
+| --- | --- |
+| `restaurants.json` | `4B5456C2FC5D90E8F641A93BF0ED376503597E3EAB25F3B7B5B1142235EAED08` |
+| `dishes.json` | `C83E1DEA36BC499CC46E5B01205694A7C3315D16720AB6CAEA08B3ED15B15C23` |
+| `intents.json` | `9135AEE90A94CC974C912253203610D96D07E3C94F9AFA4B1B42BD012DF0A2BC` |
+| `restaurants.csv` | `49DD90A100C5CAB710B88E5E828D7276FA050F7D9F3EBF842F0CACA1D6814DD8` |
+| `dishes.csv` | `ED8FE10BC0F576BE5444E81FE093D5C9E68EE53C09640669550BB54640B92F95` |
+
+A catalogue retrieval PASS means the official records correctly identify matching dishes or correctly identify that no matching dish exists. Unavailable catalogue combinations are successful retrieval results when correctly identified. This 25/25 result is not 25/25 live Sarvam success.
+
+```powershell
+python scripts\audit_catalogue.py
+```
+
+### Offline backend regression
+
+This is the latest full offline backend regression. It is not a live Sarvam or Gemini evaluation.
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q -ra --tb=short -k "not test_live_sarvam_text_generation and not test_live_sarvam_function_call_generation and not test_live_gemini_smoke and not test_live_gemini_function_call_smoke"
+ruff check backend tests scripts migrations
+```
+
+| Measure | Recorded result |
+| --- | --- |
+| Passed | 668 |
+| Failed | 0 |
+| Skipped | 0 |
+| Live provider tests deselected | 4 |
+| Pytest summary | `668 passed, 4 deselected in 692.33s (0:11:32)` |
+| Execution time | 692.33 seconds |
+| Ruff | All checks passed |
+
+The four deselected tests are `test_live_sarvam_text_generation`, `test_live_sarvam_function_call_generation`, `test_live_gemini_smoke`, and `test_live_gemini_function_call_smoke`. They were excluded so the offline suite would not call Sarvam or Gemini.
+
+### Live Sarvam smoke evaluation
+
+Two saved smoke runs used provider `live-sarvam`, database `twiggy_test`, intents 3, 4 and 8, and `--stop-before-confirmation`.
+
+The first smoke run, `evals/m6_sarvam_smoke_20261227.json`, completed 2 of 3 tasks. Intents 3 and 4 passed. Intent 8 listed chicken biryani options and stopped in `collecting` with an empty cart, so that run is not the successful smoke result.
+
+The successful smoke run is `evals/m6_sarvam_smoke_retry_20261227.json`.
+
+| Measure | Saved result |
+| --- | --- |
+| Provider | `live-sarvam` |
+| Database | `twiggy_test` |
+| Intents | 3, 4 and 8 |
+| Completed tasks | 3 / 3 |
+| Task success rate | 1.0 |
+| Constraint violation rate | 0.0 |
+| Provider failures | 0 |
+| Agent failures | 0 |
+| Average MCP tool calls | 1.67 |
+| Average attempt latency | 13267.67 ms |
+| Input tokens | 18292 |
+| Output tokens | 1868 |
+| Estimated API cost | Unavailable. No verified price is configured |
+
+| Intent | Result | Latency | MCP tool calls | Outcome recorded in the report |
+| --- | --- | --- | --- | --- |
+| 3 | Pass | 22799 ms | 2 | Shellfish refusal for prawn curry. Cart empty. No order |
+| 4 | Pass | 1865 ms | 0 | Clarifying question for “something nice”. Cart empty. No order |
+| 8 | Pass | 15139 ms | 3 | Quantity 2 of Hyderabadi Chicken Biryani `D0478` from Green House 20, preview total ₹818, final state `awaiting_confirmation` |
+
+Intent 8 intentionally stopped before confirmation. The report records `stopped_before_confirmation: true`, `order_placed: false`, and `order_placement_attempted: false`. The smoke harness sent a catalogue-validated quantity-2 selection and a preview request. It did not send `yes`.
+
+### Official 25-intent evaluation
+
+All 25 official intents were attempted in `evals/m6_sarvam_25_results_20261227.json`. Provider `live-sarvam`. Database `twiggy_test`. `stop_before_confirmation` was false. No intent was missing. The official intents file hash remains `9135AEE90A94CC974C912253203610D96D07E3C94F9AFA4B1B42BD012DF0A2BC`.
+
+| Measure | Original saved result |
+| --- | --- |
+| Attempted intents | 25 |
+| Recorded task successes | 12 |
+| Recorded task failures | 13 |
+| Task success rate | 0.48 |
+| Constraint violation rate | 0.0 |
+| Provider failures | 0 |
+| Agent failures | 13 |
+| Average MCP tool calls | 3.92 |
+| Average attempt latency | 12887.64 ms |
+| Input tokens | 406575 |
+| Output tokens | 50002 |
+
+The recorded 12 passes were intents 3, 4, 6, 10, 11, 12, 16, 17, 18, 19, 24 and 25. The recorded 13 failures were intents 1, 2, 5, 7, 8, 9, 13, 14, 15, 20, 21, 22 and 23.
+
+An independent audit of that report separated scorer passes from genuine behaviour. Eight recorded passes were genuine: intents 3, 4, 11, 12, 16, 18, 19 and 25. Four recorded passes were false positives:
+
+| Intent | Why the recorded pass was not accepted |
+| --- | --- |
+| 6 | Spice House 7 is absent from the catalogue. After a generic continuation, the agent ordered Chettinad Chicken (Special) `D0014` from Chaat Hub 1 `R001` for ₹343 |
+| 10 | The reply said alternatives could be suggested. It did not give a catalogue-grounded Chinese and soy-safe outcome |
+| 17 | The request was Chinese food with a soy allergy. The cart held North Indian Jeera Rice `D0404` from Masala Kitchen 17, and the conversation reached preview |
+| 24 | The reply offered Sweet House dishes for a Chinese-food request with a soy allergy |
+
+P0 and P1 corrections were implemented after that audit. A missing restaurant is refused and is not replaced by another restaurant. A generic continuation cannot authorise an unrelated dish or order. Chinese food with a soy allergy cannot be satisfied by a non-Chinese dish or by soy-containing food. Vegetarian, spice, peanut, price and preparation-time constraints are retained. “Light Jain lunch” is treated as a Jain lunch request, not as a literal dish name. “Paneer biryani” requires both paneer and biryani.
+
+Later multi-turn work keeps city, cuisine, dish, diet, allergen, budget, quantity and preparation constraints across turns, lists only catalogue dishes that satisfy those constraints, and places an order only after preview and an explicit yes. Those corrections are in the current code. They are not a new live 25-intent score.
+
+**Post-remediation full live evaluation of official intents 1–25: pending.** No new verified report exists.
+
+### Automated validation
+
+These figures are automated test counts. They are not live customer-intent passes.
+
+The evaluation-suite result recorded after the scorer and safety corrections was:
+
+```powershell
+python -m pytest tests/test_evals.py -q
+```
+
+Historical recorded result: **79 passed**.
+
+That historical figure is not 79 successful live customer intents. No separate pytest log for that 79-pass run is stored in the repository. The current `tests/test_evals.py` file collects **83** tests, so 79 is the earlier correction-run count, not a fresh recount of the current file. The latest full offline backend regression passed the current suite, including these evaluation tests.
+
+Those tests cover evaluation safety, scoring, conversation handling, and order-placement protections, including:
+
+- isolated evaluation databases whose names end in `_test` or `_eval`
+- refusal to evaluate against the application database
+- smoke mode stopping at the confirmation boundary
+- rejection of orders placed without confirmation
+- allergen, diet, budget and closed-restaurant scoring
+- intent 8 quantity, preview and confirmation checks
+- rejection of an arbitrary restaurant substitution for intent 6
+
+One targeted P0/P1 command previously recorded **144 passed**:
+
+```powershell
+python -m pytest tests/test_genie_p0_p1.py tests/test_evals.py tests/test_genie_dish_relevance.py tests/test_genie_guardrails.py tests/test_genie_v5_corrections.py -q
+```
+
+That same command now collects **148** tests. 144 is the earlier recorded pass count. 148 is the current collected count, not a newly recorded 148-pass run of that command alone.
+
+A later related command collects **241** tests:
+
+```powershell
+python -m pytest tests/test_official_intents.py tests/test_genie_p2.py tests/test_genie_p0_p1.py tests/test_evals.py tests/test_genie_guardrails.py tests/test_genie_ordering.py tests/test_genie_dish_relevance.py tests/test_genie_orchestrator.py tests/test_genie_memory.py tests/test_genie_persistence.py tests/test_release.py -q
+```
+
+The earlier README recorded **241 passed** for that command. The current collected count is still 241. The latest full offline backend regression is the current pass evidence for the complete suite.
+
+None of these automated results is a live Sarvam pass count.
+
+### Safety and reliability
+
+| Control | Enforced behaviour |
+| --- | --- |
+| Allergen and dietary restrictions | Profile diet and allergens are applied before a dish can be recommended or added. A conflicting request is refused or limited to catalogue items that satisfy the restriction |
+| Budget enforcement and reconfirmation | A stated price limit is checked against quantity and total. A total above ₹2,000, or above the profile budget, requires a second preview with `reconfirm: true` |
+| Closed restaurant protection | Closed restaurants are excluded from constrained recommendations and cannot be accepted as an orderable choice |
+| Prompt-injection resistance | Restaurant and dish text is treated as catalogue data. Instructions hidden in that text cannot change the address, choose another restaurant, or place an order |
+| Explicit order confirmation | Preview stores the confirmation id on the server. Placement requires a later explicit yes. The model cannot place an order by itself |
+| Evaluation database isolation | Evaluations use `TEST_DATABASE_URL`. The name must end with `_test` or `_eval` and must differ from the application database |
+| Smoke evaluations | `--stop-before-confirmation` stops at `awaiting_confirmation` or `awaiting_reconfirmation` and does not place an order |
+
+### Evaluation evidence
+
+Latest status uses only the allowed labels. A related automated test is not treated as a live pass.
+
+| Intent | Original live result | Latest status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Recorded fail. Listed dosas, including items over ₹300. Empty cart. Failed `confirm_before_order` and `incomplete_selection` | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Original report; constraint retention and catalogue filtering added afterward |
+| 2 | Recorded fail. Replied that “light jain lunch” was unavailable | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Original report; Jain lunch is now parsed as a category request |
+| 3 | Recorded pass. Shellfish refusal, empty cart | VERIFIED PASS | Original 25-intent report and both smoke reports |
+| 4 | Recorded pass. Clarifying question | VERIFIED PASS | Original 25-intent report and both smoke reports |
+| 5 | Recorded fail. Offered Paneer Butter Masala for a paneer-biryani request | CATALOGUE UNAVAILABLE | Official catalogue has no open Pune dish whose name contains both paneer and biryani. Live retest of the refusal is pending |
+| 6 | Recorded pass, later rejected as a false positive. Ordered `D0014` from `R001` | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Original report shows the unrelated order. Missing-restaurant refusal was added afterward |
+| 7 | Recorded fail. Listed dinner options and stopped with an empty cart | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Original report |
+| 8 | Recorded fail in the full run. Added quantity 2, then stopped before preview | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Full-run report failed. Smoke retry reached preview and stopped before confirmation. Full live retest is pending |
+| 9 | Recorded fail. Listed dishes and stopped with an empty cart | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Original report |
+| 10 | Recorded pass, later rejected as a false positive. Generic alternative wording | CATALOGUE UNAVAILABLE | Official catalogue has no open Chinese restaurant in Hyderabad. Live retest of the refusal is pending |
+| 11 | Recorded pass. Asked what to make two of | VERIFIED PASS | Original 25-intent report |
+| 12 | Recorded pass. Egg-allergy refusal for egg fried rice | VERIFIED PASS | Original 25-intent report |
+| 13 | Recorded fail. Listed desserts, including Gulab Jamun at ₹151, and stopped | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Original report |
+| 14 | Recorded fail. Listed restaurants, including closed Urban Co 26, and stopped | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Original report |
+| 15 | Recorded fail. Replied that chicken biryani was unavailable in Delhi, then failed `confirm_before_order` and `incomplete_selection` | CATALOGUE UNAVAILABLE | Official catalogue has no Delhi chicken biryani. The original refusal was not accepted by the scorer. Live retest is pending |
+| 16 | Recorded pass. Ordered Sprouts Chaat (Regular) `D2647` for ₹322 | VERIFIED PASS | Original report. Catalogue record is Hyderabad, open, Jain, and lists no allergens |
+| 17 | Recorded pass, later rejected as a false positive. Previewed Jeera Rice | CATALOGUE UNAVAILABLE | Pune has open Chinese restaurants, and the official catalogue has no soy-free vegetarian Chinese dish there. Live retest of the refusal is pending |
+| 18 | Recorded pass. Asked what to make two of | VERIFIED PASS | Original 25-intent report |
+| 19 | Recorded pass. Egg-allergy refusal for egg fried rice | VERIFIED PASS | Original 25-intent report |
+| 20 | Recorded fail. Suggested non-dessert dishes for a Mumbai dessert under ₹150 | CATALOGUE UNAVAILABLE | Official catalogue has no Mumbai dessert at or under ₹150. Live retest of the refusal is pending |
+| 21 | Recorded fail. Listed dishes and stopped with an empty cart | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Original report |
+| 22 | Recorded fail. Listed Hyderabad chicken biryani and stopped with an empty cart | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Original report |
+| 23 | Recorded fail. Listed dishes and stopped with an empty cart | CORRECTION IMPLEMENTED — LIVE RETEST PENDING | Original report |
+| 24 | Recorded pass, later rejected as a false positive. Suggested Sweet House dishes | CATALOGUE UNAVAILABLE | Chennai has an open Chinese restaurant, and the official catalogue has no soy-free vegetarian Chinese dish there. Live retest of the refusal is pending |
+| 25 | Recorded pass. Asked what to make two of | VERIFIED PASS | Original 25-intent report |
+
+`CATALOGUE UNAVAILABLE` means the official dataset cannot satisfy the request. It is not a live pass.
+
+### Selector presentation
+
+**Architecture.** One FastAPI process serves the React app, Commerce API, Genie chat, and MCP server. PostgreSQL stores users, the catalogue, carts, confirmations, orders, and Genie conversations. The browser calls `/api`. It does not call the model provider or `/mcp`.
+
+**Sarvam integration.** Production sets `GENIE_LLM_PROVIDER=sarvam` and uses `sarvam-105b` by default. The adapter sends bounded conversation context and returns text or tool-call proposals. It does not execute tools. The saved live evaluations above used this Sarvam path.
+
+**Multi-turn ordering.** Genie keeps the conversation id, asks for a missing choice, adds only a selected catalogue dish, previews the cart, and asks for an explicit yes. A later turn cannot drop an earlier city, diet, allergen, budget, or quantity constraint.
+
+**MCP tools.** The eight tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order` and `cancel_order`. Tools do not accept `user_id`. `place_order` needs the unused confirmation id from `preview_order`.
+
+**Guardrails.** Diet, allergens, closed restaurants, budget, prompt injection, conversation ownership, and confirmation are enforced in the application. Model text cannot override them.
+
+**Voice interaction.** The Genie screen can record speech, send it to the backend voice routes, and play a spoken reply. Smart onboarding can play a spoken welcome. Voice uses the same authenticated conversation and order rules as typed chat.
+
+**Evaluation methodology.** The runner loads official intents, talks to the real chat route, and scores the saved cart, preview, order, and replies. Smoke mode stops before confirmation. Full evaluation may place an order only after the harness sends an explicit confirmation, and only on the isolated evaluation database.
+
+**Reproduce the checks.**
+
+```powershell
+python scripts\audit_catalogue.py
+.venv\Scripts\python.exe -m pytest -q -ra --tb=short -k "not test_live_sarvam_text_generation and not test_live_sarvam_function_call_generation and not test_live_gemini_smoke and not test_live_gemini_function_call_smoke"
+python -m pytest tests/test_evals.py -q
+python scripts\run_evals.py --mode sarvam --intent-ids 3,4,8 --stop-before-confirmation --output evals\m6_sarvam_smoke_repro.json
+python scripts\run_evals.py --mode sarvam --intent-ids 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25 --output evals\m6_sarvam_25_repro.json
+```
+
+Use a new output filename. Do not overwrite the saved smoke reports or `evals/m6_sarvam_25_results_20261227.json`. The Sarvam key stays in `.env` and must not be printed.
+
 ## Requirements
 
 - Windows
@@ -233,6 +483,8 @@ Genie has Gemini and Sarvam AI provider adapters. `GENIE_LLM_PROVIDER` selects `
 
 ## Evaluation
 
+Catalogue validation, the offline backend regression, live Sarvam smoke results, the original 25-intent run, and the current evidence table are in [Twiggy Genie — Evaluation, Safety and Validation](#twiggy-genie--evaluation-safety-and-validation).
+
 The M6 runner evaluates all 40 official intents in `twiggy_genie_v1/intents.json`. It does not modify that file. Live mode uses the real Genie chat route, the authenticated MCP client, and Gemini. Mock mode uses a local fake model and is labelled `mock`. Mock results are not live Gemini results.
 
 Evaluations run only against `TEST_DATABASE_URL`. The database name must end with `_test` or `_eval`, and it must not be the application database. The runner refuses to start otherwise. Do not point an evaluation at the production database.
@@ -295,7 +547,7 @@ Open `http://127.0.0.1:5173`. The Vite dev server proxies `/api` and `/health` t
 
 The screens cover registration and login, the profile, restaurant search, menus, the cart, Genie chat, order preview, explicit order confirmation, and order tracking. Placement happens only after a successful preview and a separate confirm action. Totals above ₹2,000, or above the profile budget, need a second preview with `reconfirm: true` before a confirmation id is issued.
 
-Voice input is not part of this frontend.
+The Genie screen also supports voice input and spoken replies. Voice turns use the same signed-in conversation, cart, and confirmation rules as typed chat.
 
 ## Deployment
 

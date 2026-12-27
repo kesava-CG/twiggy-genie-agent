@@ -10,6 +10,7 @@ import {
 import { ApiError, errorMessage, getProfile, login, register } from "./api/client";
 import type { LoginRequest, ProfileResponse, RegisterRequest } from "./api/types";
 import { clearToken, readToken, writeToken } from "./session";
+import { forgetWelcome } from "./voice/welcome";
 
 interface AuthContextValue {
   profile: ProfileResponse | null;
@@ -43,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setError(null);
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 401) {
+        forgetWelcome();
         clearToken();
         setProfile(null);
       }
@@ -58,17 +60,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (body: LoginRequest) => {
     const token = await login(body);
+    forgetWelcome();
     writeToken(token.token);
     await refreshProfile();
   }, [refreshProfile]);
 
   const signUp = useCallback(async (body: RegisterRequest) => {
     const token = await register(body);
+    forgetWelcome();
     writeToken(token.token);
     await refreshProfile();
   }, [refreshProfile]);
 
   const signOut = useCallback(() => {
+    forgetWelcome();
     clearToken();
     setProfile(null);
     setError(null);

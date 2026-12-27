@@ -69,7 +69,7 @@ export function CartPage() {
       {notice ? <SuccessState message={notice} /> : null}
       {!cart || cart.items.length === 0 ? (
         <p>
-          The cart is empty. <Link to="/">Browse restaurants</Link>
+          The cart is empty. <Link to="/restaurants">Browse restaurants</Link>
         </p>
       ) : (
         <>

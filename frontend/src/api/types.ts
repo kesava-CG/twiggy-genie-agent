@@ -13,6 +13,7 @@ export interface TokenResponse {
 export interface RegisterRequest {
   email: string;
   password: string;
+  display_name?: string | null;
   diet: Diet;
   allergens: string[];
   city: string;
@@ -30,6 +31,7 @@ export interface LoginRequest {
 export interface ProfileResponse {
   user_id: string;
   email: string | null;
+  display_name: string | null;
   diet: Diet;
   allergens: string[];
   city: string;
@@ -40,6 +42,7 @@ export interface ProfileResponse {
 }
 
 export interface ProfileUpdate {
+  display_name?: string | null;
   diet?: Diet | null;
   allergens?: string[] | null;
   city?: string | null;
@@ -140,6 +143,22 @@ export interface GenieChatResponse {
 export interface HealthResponse {
   status: string;
 }
+
+export interface VoiceWelcomeResponse {
+  greeting: string;
+  language_code: "en-IN";
+  speaker: string;
+  content_type: "audio/wav" | "audio/mpeg";
+  audio_base64: string;
+}
+
+export interface VoiceTranscribeResponse {
+  transcript: string;
+  language_code: string | null;
+  language_probability: number | null;
+}
+
+export type VoiceSpeakLanguage = "en-IN" | "te-IN";
 
 export interface RestaurantSearch {
   city?: string;

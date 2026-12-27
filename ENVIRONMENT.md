@@ -41,6 +41,13 @@ Production startup fails if the provider is missing, set to Gemini, or the Sarva
 | `GEMINI_MODEL` | `gemini-4-hydrogen` | Local Gemini model |
 | `SARVAM_API_KEY` | unset | Sarvam key |
 | `SARVAM_MODEL` | `sarvam-105b` | Sarvam model |
+| `SARVAM_STT_MODEL` | `saaras:v4` | Saaras speech-to-text model |
+| `SARVAM_TTS_MODEL` | `bulbul:v4-flash` | Bulbul text-to-speech model |
+| `SARVAM_STT_MODE` | `codemix` | Saaras output mode |
+| `SARVAM_STT_LANGUAGE` | `unknown` | Saaras language, or `unknown` for detection |
+| `SARVAM_SPEECH_TIMEOUT_SECONDS` | `30` | STT and TTS request timeout |
+| `GENIE_VOICE_MAX_AUDIO_BYTES` | `2000000` | Maximum uploaded voice clip size |
+| `GENIE_VOICE_MAX_SECONDS` | `25` | Maximum voice clip duration |
 | `JWT_EXPIRE_MINUTES` | `1440` | Access-token lifetime |
 | `CONFIRMATION_TTL_MINUTES` | `10` | Order confirmation lifetime |
 | `GENIE_CONVERSATION_TTL_MINUTES` | `30` | Idle conversation lifetime |
