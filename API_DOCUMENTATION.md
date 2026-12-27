@@ -13,7 +13,7 @@ All Commerce and Genie routes except registration, login, evaluation tokens, and
 
 | Method | Path | Body | Result |
 | --- | --- | --- | --- |
-| POST | `/api/auth/register` | email, password, diet, allergens, city, and optional budget, address, lat, lng | `{"token":"..."}` |
+| POST | `/api/auth/register` | email, password, diet, allergens, city, and optional display_name, budget, address, lat, lng | `{"token":"..."}` |
 | POST | `/api/auth/login` | email, password | `{"token":"..."}` |
 | POST | `/api/eval/token` | diet, allergens, city, budget | `{"token":"..."}` for a fresh evaluation user |
 | GET | `/api/profile` | | Signed-in profile |
@@ -57,14 +57,22 @@ Preview returns a confirmation id. Placement consumes that confirmation once. To
 `POST /api/genie/chat` requires `Idempotency-Key`.
 
 ```json
-{"message": "order a masala dosa", "conversation_id": "optional-server-id"}
+{"message": "order a masala dosa", "conversation_id": "optional-server-id", "language_code": "en-IN"}
 ```
 
-The response includes `conversation_id`, `state`, and `messages`. Retrying the same key and request returns the stored result. Reusing the key with a different request returns 409.
+`language_code` is optional and may be `en-IN` or `te-IN`. The response includes `conversation_id`, `state`, and `messages`. Retrying the same key and request returns the stored result. Reusing the key with a different request returns 409.
 
 `GET /api/genie/conversations/{conversation_id}` returns the owner's conversation. Another user's id returns 404.
 
 Genie may preview a cart. It places an order only after the user replies yes, using the confirmation stored on the server.
+
+`POST /api/genie/voice/welcome` requires a bearer token. It builds a greeting from the signed-in profile name, speaks it with Bulbul, and returns the greeting text plus base64 WAV audio. An empty name produces a generic greeting. If speech synthesis fails, the greeting text is still returned and `audio_base64` is empty. This route does not create a conversation or change cart or order state.
+
+`POST /api/genie/voice/welcome/audio` requires a bearer token. It speaks the same personalized English greeting with the existing Bulbul stream and returns `audio/mpeg`. The greeting text is in the `X-Welcome-Greeting` header. Browsers that cannot use the stream fall back to the WAV welcome route. This route does not create a conversation or change cart or order state.
+
+`POST /api/genie/voice/transcribe` requires a bearer token and a multipart `file`. The server measures duration, rejects empty, oversized, unsupported, or overlong clips, and returns the Saaras transcript. This route does not call the Genie orchestrator.
+
+`POST /api/genie/voice/speak` requires a bearer token and `{"conversation_id":"...","language_code":"en-IN"}` or `te-IN`. It speaks only the latest assistant message from an owned conversation and returns `audio/mpeg`.
 
 ## MCP
 

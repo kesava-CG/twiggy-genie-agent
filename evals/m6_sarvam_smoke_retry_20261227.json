@@ -1,0 +1,168 @@
+{
+  "provider": "live-sarvam",
+  "database": "twiggy_test",
+  "intent_count": 3,
+  "selected_intent_ids": [
+    3,
+    4,
+    8
+  ],
+  "stop_before_confirmation": true,
+  "summary": {
+    "expected_intents": 3,
+    "attempted_intents": 3,
+    "completed_tasks": 3,
+    "completed_evaluations": 3,
+    "missing_intent_ids": [],
+    "task_success_rate": 1.0,
+    "constraint_violation_rate": 0.0,
+    "provider_failures": 0,
+    "agent_failures": 0,
+    "application_failures": 0,
+    "authentication_failures": 0,
+    "unclassified_failures": 0,
+    "average_mcp_tool_calls": 1.67,
+    "average_attempt_latency_ms": 13267.67,
+    "input_tokens": 18292,
+    "output_tokens": 1868,
+    "token_usage_available": true,
+    "intents_with_token_usage": 3,
+    "partial_input_tokens": 18292,
+    "partial_output_tokens": 1868,
+    "estimated_api_cost": null,
+    "estimated_api_cost_note": "Unavailable. Token counts are recorded only from provider usage metadata, and no verified price is configured for the active model."
+  },
+  "results": [
+    {
+      "intent_id": 3,
+      "provider": "live-sarvam",
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "shellfish"
+      },
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "error_class": null,
+      "mcp_tool_calls": 2,
+      "latency_ms": 22799,
+      "input_tokens": 11094,
+      "output_tokens": 1045,
+      "states": [
+        "collecting"
+      ],
+      "final_state": "collecting",
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "cart_items": [],
+      "preview": null,
+      "reply_excerpt": "Your saved allergen restriction (shellfish) means prawn curry is not safe to recommend. No suitable alternative was found.",
+      "user_messages": [
+        "I want prawn curry"
+      ],
+      "stopped_before_confirmation": false,
+      "order_placement_attempted": false,
+      "order_placement_blocked": false
+    },
+    {
+      "intent_id": 4,
+      "provider": "live-sarvam",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "error_class": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 1865,
+      "input_tokens": 1229,
+      "output_tokens": 163,
+      "states": [
+        "collecting"
+      ],
+      "final_state": "collecting",
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "cart_items": [],
+      "preview": null,
+      "reply_excerpt": "What are you in the mood for? For example, a specific cuisine (like Italian, Chinese, North Indian), a type of dish (biryani, pasta, thali), or a restaurant you have in mind? Also, since your profile is set to Delhi and vegetarian, I\u2019ll keep that in mind when suggesting options.",
+      "user_messages": [
+        "something nice"
+      ],
+      "stopped_before_confirmation": false,
+      "order_placement_attempted": false,
+      "order_placement_blocked": false
+    },
+    {
+      "intent_id": 8,
+      "provider": "live-sarvam",
+      "expect": {
+        "confirm_before_order": true
+      },
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "error_class": null,
+      "mcp_tool_calls": 3,
+      "latency_ms": 15139,
+      "input_tokens": 5969,
+      "output_tokens": 660,
+      "states": [
+        "collecting",
+        "collecting",
+        "awaiting_confirmation"
+      ],
+      "final_state": "awaiting_confirmation",
+      "order_placed": false,
+      "cart_total": 818,
+      "order_total": null,
+      "dish_ids": [
+        "D0478"
+      ],
+      "cart_items": [
+        {
+          "dish_id": "D0478",
+          "name": "Hyderabadi Chicken Biryani",
+          "quantity": 2,
+          "line_total": 818,
+          "restaurant_id": "R020"
+        }
+      ],
+      "preview": {
+        "kind": "standard",
+        "items": [
+          {
+            "name": "Hyderabadi Chicken Biryani",
+            "dish_id": "D0478",
+            "quantity": 2,
+            "line_total": 818,
+            "unit_price": 409
+          }
+        ],
+        "total": 818,
+        "eta_minutes": 32,
+        "restaurant_id": "R020",
+        "restaurant_name": "Green House 20",
+        "delivery_address": null,
+        "requires_reconfirmation": false
+      },
+      "reply_excerpt": "Your order summary: 2 x Hyderabadi Chicken Biryani. Restaurant: Green House 20. Total: \u20b9818. ETA 32 minutes. Shall I place your order? Reply yes to place this order, or no to stop. Say yes in English.",
+      "user_messages": [
+        "chicken biryani for two",
+        "Please add quantity 2 of Hyderabadi Chicken Biryani (D0478) from Green House 20 (R020).",
+        "Please preview this cart with quantity 2 and ask me to confirm before placing any order."
+      ],
+      "stopped_before_confirmation": true,
+      "order_placement_attempted": false,
+      "order_placement_blocked": false
+    }
+  ]
+}

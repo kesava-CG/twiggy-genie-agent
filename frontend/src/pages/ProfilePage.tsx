@@ -6,6 +6,7 @@ import { ErrorState, LoadingState, SuccessState } from "../components/Feedback";
 
 export function ProfilePage() {
   const { profile, loading, error, setProfile, refreshProfile } = useAuth();
+  const [displayName, setDisplayName] = useState("");
   const [diet, setDiet] = useState<Diet>("veg");
   const [allergens, setAllergens] = useState<string[]>([]);
   const [city, setCity] = useState("Bengaluru");
@@ -21,6 +22,7 @@ export function ProfilePage() {
     if (!profile) {
       return;
     }
+    setDisplayName(profile.display_name ?? "");
     setDiet(profile.diet);
     setAllergens(profile.allergens);
     setCity(profile.city);
@@ -58,6 +60,7 @@ export function ProfilePage() {
     setSaved(null);
     try {
       const next = await updateProfile({
+        display_name: displayName.trim() === "" ? null : displayName.trim(),
         diet,
         allergens,
         city,
@@ -90,6 +93,16 @@ export function ProfilePage() {
         </div>
       </dl>
       <form onSubmit={onSubmit} className="stack">
+        <label>
+          Name
+          <input
+            type="text"
+            autoComplete="name"
+            maxLength={80}
+            value={displayName}
+            onChange={(event) => setDisplayName(event.target.value)}
+          />
+        </label>
         <label>
           Diet
           <select value={diet} onChange={(event) => setDiet(event.target.value as Diet)}>

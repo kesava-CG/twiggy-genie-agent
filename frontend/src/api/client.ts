@@ -13,6 +13,9 @@ import type {
   RestaurantSearch,
   TokenResponse,
   DishResponse,
+  VoiceSpeakLanguage,
+  VoiceTranscribeResponse,
+  VoiceWelcomeResponse,
 } from "./types";
 
 export class ApiError extends Error {
@@ -219,14 +222,94 @@ export function getGenieConversation(conversationId: string): Promise<GenieChatR
   return request<GenieChatResponse>(`/api/genie/conversations/${encodeURIComponent(conversationId)}`);
 }
 
+async function authorizedFetch(path: string, init: RequestInit): Promise<Response> {
+  const token = readToken();
+  if (!token) {
+    throw new ApiError(401, "Authentication required");
+  }
+  const headers = new Headers(init.headers);
+  headers.set("Authorization", `Bearer ${token}`);
+  try {
+    return await fetch(path, { ...init, headers });
+  } catch {
+    throw new ApiError(0, "Could not reach the Twiggy API. Start the backend and try again.");
+  }
+}
+
+async function readError(response: Response): Promise<ApiError> {
+  const text = await response.text();
+  let payload: unknown = null;
+  if (text) {
+    try {
+      payload = JSON.parse(text) as unknown;
+    } catch {
+      payload = null;
+    }
+  }
+  const record = payload && typeof payload === "object" ? (payload as Record<string, unknown>) : null;
+  const detail = record ? formatApiDetail(record.detail) : `Request failed with status ${response.status}`;
+  const code = record && typeof record.code === "string" ? record.code : undefined;
+  return new ApiError(response.status, detail, code);
+}
+
+export function welcomeGenie(): Promise<VoiceWelcomeResponse> {
+  return request<VoiceWelcomeResponse>("/api/genie/voice/welcome", { method: "POST", body: {} });
+}
+
+export async function welcomeGenieAudio(signal?: AbortSignal): Promise<Response> {
+  const response = await authorizedFetch("/api/genie/voice/welcome/audio", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({}),
+    signal,
+  });
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  return response;
+}
+
+export async function transcribeGenie(audio: Blob): Promise<VoiceTranscribeResponse> {
+  const body = new FormData();
+  body.append("file", audio, "clip.wav");
+  const response = await authorizedFetch("/api/genie/voice/transcribe", { method: "POST", body });
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  return (await response.json()) as VoiceTranscribeResponse;
+}
+
+export async function speakGenie(
+  conversationId: string,
+  languageCode: VoiceSpeakLanguage,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const response = await authorizedFetch("/api/genie/voice/speak", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ conversation_id: conversationId, language_code: languageCode }),
+    signal,
+  });
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  return response;
+}
+
 export function chatWithGenie(
   message: string,
   conversationId: string | null,
   idempotencyKey: string,
+  languageCode?: "en-IN" | "te-IN",
 ): Promise<GenieChatResponse> {
-  const body: { message: string; conversation_id?: string } = { message };
+  const body: { message: string; conversation_id?: string; language_code?: "en-IN" | "te-IN" } = {
+    message,
+  };
   if (conversationId) {
     body.conversation_id = conversationId;
+  }
+  if (languageCode) {
+    body.language_code = languageCode;
   }
   return request<GenieChatResponse>("/api/genie/chat", {
     method: "POST",

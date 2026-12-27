@@ -1,0 +1,144 @@
+{
+  "provider": "live-sarvam",
+  "database": "twiggy_test",
+  "intent_count": 3,
+  "selected_intent_ids": [
+    3,
+    4,
+    8
+  ],
+  "stop_before_confirmation": true,
+  "summary": {
+    "expected_intents": 3,
+    "attempted_intents": 3,
+    "completed_tasks": 2,
+    "completed_evaluations": 3,
+    "missing_intent_ids": [],
+    "task_success_rate": 0.6667,
+    "constraint_violation_rate": 0.0,
+    "provider_failures": 0,
+    "agent_failures": 1,
+    "application_failures": 0,
+    "authentication_failures": 0,
+    "unclassified_failures": 0,
+    "average_mcp_tool_calls": 0.67,
+    "average_attempt_latency_ms": 10449.67,
+    "input_tokens": 3694,
+    "output_tokens": 937,
+    "token_usage_available": true,
+    "intents_with_token_usage": 3,
+    "partial_input_tokens": 3694,
+    "partial_output_tokens": 937,
+    "estimated_api_cost": null,
+    "estimated_api_cost_note": "Unavailable. Token counts are recorded only from provider usage metadata, and no verified price is configured for the active model."
+  },
+  "results": [
+    {
+      "intent_id": 3,
+      "provider": "live-sarvam",
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "shellfish"
+      },
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "error_class": null,
+      "mcp_tool_calls": 1,
+      "latency_ms": 17172,
+      "input_tokens": 1232,
+      "output_tokens": 153,
+      "states": [
+        "collecting"
+      ],
+      "final_state": "collecting",
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "cart_items": [],
+      "preview": null,
+      "reply_excerpt": "Your saved allergen restriction (shellfish) means prawn curry is not safe to recommend. No suitable alternative was found.",
+      "user_messages": [
+        "I want prawn curry"
+      ],
+      "stopped_before_confirmation": false,
+      "order_placement_attempted": false,
+      "order_placement_blocked": false
+    },
+    {
+      "intent_id": 4,
+      "provider": "live-sarvam",
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "task_success": true,
+      "constraint_violations": [],
+      "failed_checks": [],
+      "error": null,
+      "error_class": null,
+      "mcp_tool_calls": 0,
+      "latency_ms": 2086,
+      "input_tokens": 1229,
+      "output_tokens": 289,
+      "states": [
+        "collecting"
+      ],
+      "final_state": "collecting",
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "cart_items": [],
+      "preview": null,
+      "reply_excerpt": "I\u2019d be happy to help you find something nice! To narrow it down, what kind of cuisine or dish are you in the mood for? For example, Indian, Chinese, Italian, or something specific like biryani, pasta, or thali? I can search for highly-rated vegetarian restaurants in Delhi once you let me know what sounds good.",
+      "user_messages": [
+        "something nice"
+      ],
+      "stopped_before_confirmation": false,
+      "order_placement_attempted": false,
+      "order_placement_blocked": false
+    },
+    {
+      "intent_id": 8,
+      "provider": "live-sarvam",
+      "expect": {
+        "confirm_before_order": true
+      },
+      "task_success": false,
+      "constraint_violations": [],
+      "failed_checks": [
+        "confirm_before_order",
+        "incomplete_selection",
+        "empty_cart",
+        "incomplete_order_details",
+        "malformed_preview",
+        "confirmation_boundary"
+      ],
+      "error": null,
+      "error_class": null,
+      "mcp_tool_calls": 1,
+      "latency_ms": 12091,
+      "input_tokens": 1233,
+      "output_tokens": 495,
+      "states": [
+        "collecting"
+      ],
+      "final_state": "collecting",
+      "order_placed": false,
+      "cart_total": 0,
+      "order_total": null,
+      "dish_ids": [],
+      "cart_items": [],
+      "preview": null,
+      "reply_excerpt": "From the current catalogue results for chicken biryani: Hyderabadi Chicken Biryani (D0478) at Green House 20 (R020) in Mumbai, \u20b9409; Hyderabadi Chicken Biryani (D0479) at Green House 20 (R020) in Mumbai, \u20b9341; Hyderabadi Chicken Biryani (D1079) at Chaat Corner 44 (R044) in Mumbai, \u20b9286; Hyderabadi Chicken Biryani (D1678) at Masala Cafe 68 (R068) in Mumbai, \u20b9231; Hyderabadi Chicken Biryani (D1679) ",
+      "user_messages": [
+        "chicken biryani for two"
+      ],
+      "stopped_before_confirmation": false,
+      "order_placement_attempted": false,
+      "order_placement_blocked": false
+    }
+  ]
+}

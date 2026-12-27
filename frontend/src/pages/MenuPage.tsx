@@ -90,7 +90,7 @@ export function MenuPage() {
       <section className="card">
         <h1>Menu</h1>
         <ErrorState message={error ?? "Restaurant could not be loaded."} />
-        <Link to="/">Back to restaurants</Link>
+        <Link to="/restaurants">Back to restaurants</Link>
       </section>
     );
   }
@@ -98,7 +98,7 @@ export function MenuPage() {
   return (
     <section>
       <p>
-        <Link to="/">Back to restaurants</Link>
+        <Link to="/restaurants">Back to restaurants</Link>
       </p>
       <div className="page-heading">
         <div>

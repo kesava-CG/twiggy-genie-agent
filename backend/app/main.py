@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from mcp.server.transport_security import TransportSecuritySettings
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.formparsers import MultiPartParser
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.routing import Route
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
@@ -24,6 +25,7 @@ from backend.app.genie.idempotency import IdempotencyStore
 from backend.app.genie.memory import ConversationStore
 from backend.app.genie.provider import build_llm_provider
 from backend.app.genie.tool_journal import ToolJournal
+from backend.app.genie.voice_api import router as genie_voice_router
 from backend.app.mcp_server.server import create_mcp_server
 from backend.app.redact import redact
 
@@ -107,8 +109,13 @@ def create_app() -> FastAPI:
     app.state.genie_tool_journal = ToolJournal(session_factory=session_factory)
     app.state.genie_mcp_factory = None
     app.state.genie_llm = build_llm_provider(settings)
+    app.state.genie_speech = None
+    upload_limit = settings.genie_voice_max_audio_bytes + (64 * 1024)
+    MultiPartParser.spool_max_size = max(MultiPartParser.spool_max_size, upload_limit)
+    MultiPartParser.max_part_size = max(MultiPartParser.max_part_size, upload_limit)
     app.include_router(router)
     app.include_router(genie_router)
+    app.include_router(genie_voice_router)
     mcp_server = create_mcp_server(app)
     app.state.mcp_server = mcp_server
     mcp_http = mcp_server.streamable_http_app(

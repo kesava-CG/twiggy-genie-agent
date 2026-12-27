@@ -1,12 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { errorMessage, getHealth } from "../api/client";
 import { useAuth } from "../auth";
+import { postAuthPath } from "../authRedirect";
 import { ErrorState, LoadingState, SuccessState } from "../components/Feedback";
 
 export function LoginPage() {
   const { profile, loading, signIn } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const destination = postAuthPath((location.state as { from?: string } | null)?.from);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -35,7 +38,7 @@ export function LoginPage() {
   }, []);
 
   if (!loading && profile) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={destination} replace />;
   }
 
   async function onSubmit(event: FormEvent) {
@@ -44,7 +47,7 @@ export function LoginPage() {
     setError(null);
     try {
       await signIn({ email, password });
-      navigate("/");
+      navigate(destination);
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
@@ -57,7 +60,7 @@ export function LoginPage() {
       <section className="card auth-card">
         <p className="eyebrow">Twiggy Genie</p>
         <h1>Sign in</h1>
-        <p className="lede">Use the account you registered with the commerce API.</p>
+        <p className="lede">Welcome back! Sign in to continue your food-ordering experience with Genie.</p>
         {health ? <SuccessState message={health} /> : null}
         {healthError ? <ErrorState message={healthError} /> : null}
         {!health && !healthError ? <LoadingState label="Checking the commerce API…" /> : null}
@@ -89,6 +92,9 @@ export function LoginPage() {
         </form>
         <p>
           New here? <Link to="/register">Create an account</Link>
+        </p>
+        <p>
+          <Link to="/">Back to welcome</Link>
         </p>
       </section>
     </div>

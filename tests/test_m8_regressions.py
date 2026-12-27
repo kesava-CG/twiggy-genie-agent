@@ -377,33 +377,44 @@ def test_genie_replies_use_rupees_instead_of_dollar_amounts(client):
     _use_llm(
         client,
         FakeLlmProvider(
-            replies=[
-                "Your cart is currently empty. There are no items in it, so the total is $0.",
+            turns=[
+                (ToolProposal(name="view_cart", arguments={}),),
+                "The cart total is $343.",
             ]
         ),
     )
-    empty = _chat(
+    priced = _chat(
         client,
         headers,
         "Summarize the current total.",
         preview.json()["conversation_id"],
     )
-    empty_reply = _reply(empty)
-    _assert_no_dollar_amount(empty_reply)
-    assert "₹0" in empty_reply
-
-    _use_llm(
-        client,
-        FakeLlmProvider(replies=["The dosa costs $343."]),
-    )
-    priced = _chat(client, headers, "What does it cost?", preview.json()["conversation_id"])
     priced_reply = _reply(priced)
     _assert_no_dollar_amount(priced_reply)
     assert "₹343" in priced_reply
 
     _use_llm(
         client,
-        FakeLlmProvider(replies=["The cart total is already ₹343."]),
+        FakeLlmProvider(
+            turns=[
+                (ToolProposal(name="view_cart", arguments={}),),
+                "The dosa costs $343.",
+            ]
+        ),
+    )
+    repeated = _chat(client, headers, "What does it cost?", preview.json()["conversation_id"])
+    repeated_reply = _reply(repeated)
+    _assert_no_dollar_amount(repeated_reply)
+    assert "₹343" in repeated_reply
+
+    _use_llm(
+        client,
+        FakeLlmProvider(
+            turns=[
+                (ToolProposal(name="view_cart", arguments={}),),
+                "The cart total is already ₹343.",
+            ]
+        ),
     )
     rupees = _chat(client, headers, "Repeat the rupee total.", preview.json()["conversation_id"])
     rupee_reply = _reply(rupees)

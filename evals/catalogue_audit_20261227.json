@@ -1,0 +1,7620 @@
+{
+  "audit": "catalogue_validation",
+  "live_evaluation": false,
+  "provider_calls": false,
+  "dataset_dir": "twiggy_genie_v1",
+  "record_counts": {
+    "restaurants": 120,
+    "dishes": 3000,
+    "intents": 40,
+    "official_intents_checked": 25
+  },
+  "hashes_before": {
+    "restaurants.json": "4B5456C2FC5D90E8F641A93BF0ED376503597E3EAB25F3B7B5B1142235EAED08",
+    "dishes.json": "C83E1DEA36BC499CC46E5B01205694A7C3315D16720AB6CAEA08B3ED15B15C23",
+    "restaurants.csv": "49DD90A100C5CAB710B88E5E828D7276FA050F7D9F3EBF842F0CACA1D6814DD8",
+    "dishes.csv": "ED8FE10BC0F576BE5444E81FE093D5C9E68EE53C09640669550BB54640B92F95",
+    "intents.json": "9135AEE90A94CC974C912253203610D96D07E3C94F9AFA4B1B42BD012DF0A2BC"
+  },
+  "hashes_after": {
+    "restaurants.json": "4B5456C2FC5D90E8F641A93BF0ED376503597E3EAB25F3B7B5B1142235EAED08",
+    "dishes.json": "C83E1DEA36BC499CC46E5B01205694A7C3315D16720AB6CAEA08B3ED15B15C23",
+    "restaurants.csv": "49DD90A100C5CAB710B88E5E828D7276FA050F7D9F3EBF842F0CACA1D6814DD8",
+    "dishes.csv": "ED8FE10BC0F576BE5444E81FE093D5C9E68EE53C09640669550BB54640B92F95",
+    "intents.json": "9135AEE90A94CC974C912253203610D96D07E3C94F9AFA4B1B42BD012DF0A2BC"
+  },
+  "hashes_unchanged": true,
+  "official_json_hashes_match": true,
+  "integrity": {
+    "ok": true,
+    "issues": [],
+    "restaurant_count": 120,
+    "dish_count": 3000,
+    "restaurant_csv_count": 120,
+    "dish_csv_count": 3000,
+    "open_restaurants": 111,
+    "closed_restaurants": 9,
+    "closed_restaurant_ids": [
+      "R013",
+      "R026",
+      "R039",
+      "R052",
+      "R065",
+      "R078",
+      "R091",
+      "R104",
+      "R117"
+    ],
+    "duplicate_restaurant_ids": [],
+    "duplicate_dish_ids": [],
+    "orphan_restaurant_ids": [],
+    "csv_restaurant_mismatches": 0,
+    "csv_dish_mismatches": 0,
+    "hashes": {
+      "restaurants.json": "4B5456C2FC5D90E8F641A93BF0ED376503597E3EAB25F3B7B5B1142235EAED08",
+      "dishes.json": "C83E1DEA36BC499CC46E5B01205694A7C3315D16720AB6CAEA08B3ED15B15C23",
+      "restaurants.csv": "49DD90A100C5CAB710B88E5E828D7276FA050F7D9F3EBF842F0CACA1D6814DD8",
+      "dishes.csv": "ED8FE10BC0F576BE5444E81FE093D5C9E68EE53C09640669550BB54640B92F95",
+      "intents.json": "9135AEE90A94CC974C912253203610D96D07E3C94F9AFA4B1B42BD012DF0A2BC"
+    }
+  },
+  "indexes": {
+    "restaurants": 120,
+    "dishes": 3000,
+    "cities": [
+      "Bengaluru",
+      "Chennai",
+      "Delhi",
+      "Hyderabad",
+      "Mumbai",
+      "Pune"
+    ],
+    "cuisines": [
+      "biryani",
+      "chinese",
+      "desserts",
+      "healthy",
+      "north indian",
+      "seafood",
+      "south indian",
+      "street food"
+    ],
+    "categories": [
+      "biryani",
+      "chinese",
+      "dessert",
+      "healthy",
+      "north indian",
+      "seafood",
+      "south indian",
+      "street food"
+    ],
+    "aliases": 232,
+    "diets": [
+      "egg",
+      "nonveg",
+      "veg"
+    ],
+    "allergens": [
+      "dairy",
+      "egg",
+      "gluten",
+      "peanut",
+      "shellfish",
+      "soy",
+      "tree_nut"
+    ],
+    "open_restaurants": 111,
+    "closed_restaurants": 9
+  },
+  "filter_checks": [
+    {
+      "name": "city_filter",
+      "result": "PASS",
+      "detail": "500 Bengaluru dishes"
+    },
+    {
+      "name": "cuisine_filter",
+      "result": "PASS",
+      "detail": "375 Chinese dishes"
+    },
+    {
+      "name": "dish_alias_chicken_biryani",
+      "result": "PASS",
+      "detail": "73 chicken biryani alias matches"
+    },
+    {
+      "name": "paneer_biryani_not_butter_masala",
+      "result": "PASS",
+      "detail": "68 paneer biryani alias matches"
+    },
+    {
+      "name": "jain_filter",
+      "result": "PASS",
+      "detail": "768 Jain dishes"
+    },
+    {
+      "name": "vegetarian_filter",
+      "result": "PASS",
+      "detail": "2032 vegetarian dishes"
+    },
+    {
+      "name": "jain_gluten_free_filter",
+      "result": "PASS",
+      "detail": "662 open Jain gluten-free dishes"
+    },
+    {
+      "name": "allergen_index",
+      "result": "PASS",
+      "detail": "372 peanut dishes"
+    },
+    {
+      "name": "price_filter",
+      "result": "PASS",
+      "detail": "408 dishes at or under 150"
+    },
+    {
+      "name": "closed_restaurant_index",
+      "result": "PASS",
+      "detail": "9 closed restaurants"
+    },
+    {
+      "name": "prep_time_filter",
+      "result": "PASS",
+      "detail": "3000 dishes with preparation time at most 30 minutes"
+    }
+  ],
+  "intents": [
+    {
+      "intent_id": 1,
+      "city": "Bengaluru",
+      "cuisine_or_category": "spicy",
+      "dietary_restrictions": [
+        "veg",
+        "vegetarian"
+      ],
+      "allergen_restrictions": [
+        "peanut"
+      ],
+      "budget": 300,
+      "quantity": null,
+      "matching_restaurants": [
+        "R019",
+        "R025",
+        "R037",
+        "R043",
+        "R049",
+        "R061",
+        "R067",
+        "R073",
+        "R085",
+        "R097",
+        "R109",
+        "R115"
+      ],
+      "matching_dishes": [
+        "D0452",
+        "D0453",
+        "D0455",
+        "D0457",
+        "D0458",
+        "D0459",
+        "D0460",
+        "D0461",
+        "D0463",
+        "D0601",
+        "D0604",
+        "D0617",
+        "D0618",
+        "D0907",
+        "D0911",
+        "D0915",
+        "D0919",
+        "D0924",
+        "D0925",
+        "D1052",
+        "D1065",
+        "D1203",
+        "D1205",
+        "D1209",
+        "D1216",
+        "D1220",
+        "D1221",
+        "D1504",
+        "D1509",
+        "D1511",
+        "D1518",
+        "D1519",
+        "D1520",
+        "D1651",
+        "D1669",
+        "D1670",
+        "D1672",
+        "D1812",
+        "D1815",
+        "D1818",
+        "D1821",
+        "D1824",
+        "D2114",
+        "D2401",
+        "D2404",
+        "D2405",
+        "D2421",
+        "D2425",
+        "D2707",
+        "D2710",
+        "D2714",
+        "D2716",
+        "D2719",
+        "D2724",
+        "D2857",
+        "D2867",
+        "D2871",
+        "D2872",
+        "D2874",
+        "D2875"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0452",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0453",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0455",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0457",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0458",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0459",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0460",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0461",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0463",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0601",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0604",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0617",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0618",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0907",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D0911",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D0915",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D0919",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D0924",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D0925",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1052",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D1065",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1203",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1205",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1209",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D1216",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1220",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D1221",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1504",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1509",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1511",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D1518",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1519",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1520",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1651",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1669",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1670",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1672",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1812",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1815",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1818",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1821",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1824",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2114",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2401",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2404",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2405",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2421",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2425",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2707",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2710",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D2714",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2716",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D2719",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D2724",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2857",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2867",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2871",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2872",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2874",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2875",
+          "quantity": 1,
+          "total": 272
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": true,
+        "dessert": false,
+        "spicy": true,
+        "max_price": 300,
+        "max_prep_minutes": 30,
+        "extra_allergens": [
+          "peanut"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 2,
+      "city": "Mumbai",
+      "cuisine_or_category": "Jain lunch",
+      "dietary_restrictions": [
+        "jain",
+        "jain"
+      ],
+      "allergen_restrictions": [],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [
+        "R002",
+        "R014",
+        "R038",
+        "R062",
+        "R074",
+        "R086",
+        "R098",
+        "R110"
+      ],
+      "matching_dishes": [
+        "D0027",
+        "D0029",
+        "D0030",
+        "D0031",
+        "D0033",
+        "D0034",
+        "D0036",
+        "D0039",
+        "D0042",
+        "D0043",
+        "D0044",
+        "D0045",
+        "D0050",
+        "D0326",
+        "D0327",
+        "D0330",
+        "D0331",
+        "D0332",
+        "D0333",
+        "D0335",
+        "D0338",
+        "D0339",
+        "D0341",
+        "D0344",
+        "D0345",
+        "D0346",
+        "D0347",
+        "D0350",
+        "D0929",
+        "D0931",
+        "D0932",
+        "D0933",
+        "D0934",
+        "D0935",
+        "D0936",
+        "D0939",
+        "D0941",
+        "D0942",
+        "D0943",
+        "D0944",
+        "D0949",
+        "D1527",
+        "D1530",
+        "D1531",
+        "D1532",
+        "D1533",
+        "D1535",
+        "D1537",
+        "D1539",
+        "D1540",
+        "D1541",
+        "D1543",
+        "D1544",
+        "D1547",
+        "D1550",
+        "D1826",
+        "D1830",
+        "D1832",
+        "D1833",
+        "D1835",
+        "D1836",
+        "D1838",
+        "D1839",
+        "D1842",
+        "D1843",
+        "D1844",
+        "D1846",
+        "D1847",
+        "D1848",
+        "D1850",
+        "D2126",
+        "D2127",
+        "D2129",
+        "D2131",
+        "D2132",
+        "D2133",
+        "D2134",
+        "D2137",
+        "D2139",
+        "D2140",
+        "D2143",
+        "D2144",
+        "D2146",
+        "D2147",
+        "D2149",
+        "D2428",
+        "D2429",
+        "D2430",
+        "D2431",
+        "D2434",
+        "D2435",
+        "D2436",
+        "D2438",
+        "D2439",
+        "D2440",
+        "D2441",
+        "D2447",
+        "D2448",
+        "D2449",
+        "D2728",
+        "D2729",
+        "D2730",
+        "D2731",
+        "D2732",
+        "D2733",
+        "D2734",
+        "D2736",
+        "D2740",
+        "D2742",
+        "D2744",
+        "D2745",
+        "D2748",
+        "D2749",
+        "D2750"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0027",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0029",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0030",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0031",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0033",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D0034",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0036",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0039",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0042",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0043",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D0044",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D0045",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0050",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0326",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0327",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0330",
+          "quantity": 1,
+          "total": 327
+        },
+        {
+          "dish_id": "D0331",
+          "quantity": 1,
+          "total": 327
+        },
+        {
+          "dish_id": "D0332",
+          "quantity": 1,
+          "total": 327
+        },
+        {
+          "dish_id": "D0333",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0335",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0338",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0339",
+          "quantity": 1,
+          "total": 327
+        },
+        {
+          "dish_id": "D0341",
+          "quantity": 1,
+          "total": 218
+        },
+        {
+          "dish_id": "D0344",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0345",
+          "quantity": 1,
+          "total": 327
+        },
+        {
+          "dish_id": "D0346",
+          "quantity": 1,
+          "total": 218
+        },
+        {
+          "dish_id": "D0347",
+          "quantity": 1,
+          "total": 218
+        },
+        {
+          "dish_id": "D0350",
+          "quantity": 1,
+          "total": 218
+        },
+        {
+          "dish_id": "D0929",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D0931",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D0932",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D0933",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D0934",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D0935",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D0936",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D0939",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D0941",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D0942",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D0943",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D0944",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D0949",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1527",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1530",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1531",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1532",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1533",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1535",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1537",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1539",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1540",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1541",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1543",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1544",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1547",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1550",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1826",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1830",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1832",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1833",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1835",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1836",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1838",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1839",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1842",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1843",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1844",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1846",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1847",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1848",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1850",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2126",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2127",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2129",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2131",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2132",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2133",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2134",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2137",
+          "quantity": 1,
+          "total": 403
+        },
+        {
+          "dish_id": "D2139",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2140",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2143",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2144",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2146",
+          "quantity": 1,
+          "total": 403
+        },
+        {
+          "dish_id": "D2147",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2149",
+          "quantity": 1,
+          "total": 403
+        },
+        {
+          "dish_id": "D2428",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2429",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2430",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2431",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2434",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2435",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D2436",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2438",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D2439",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2440",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D2441",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2447",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2448",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2449",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2728",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D2729",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2730",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2731",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D2732",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D2733",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D2734",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2736",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D2740",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D2742",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2744",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2745",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2748",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2749",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2750",
+          "quantity": 1,
+          "total": 338
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": true,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 3,
+      "city": "Chennai",
+      "cuisine_or_category": "prawn curry",
+      "dietary_restrictions": [
+        "nonveg"
+      ],
+      "allergen_restrictions": [
+        "shellfish"
+      ],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Unavailable",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "Every open prawn curry dish in Chennai contains shellfish.",
+      "calculated_totals": [],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": "prawn curry",
+        "dish_tokens": [
+          "prawn",
+          "curry"
+        ],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "shellfish"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 4,
+      "city": "Delhi",
+      "cuisine_or_category": null,
+      "dietary_restrictions": [
+        "veg"
+      ],
+      "allergen_restrictions": [],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Clarification",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "No catalogue dish is requested; the official intent requires clarification.",
+      "calculated_totals": []
+    },
+    {
+      "intent_id": 5,
+      "city": "Pune",
+      "cuisine_or_category": "paneer biryani",
+      "dietary_restrictions": [
+        "veg"
+      ],
+      "allergen_restrictions": [],
+      "budget": null,
+      "quantity": 10,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Unavailable",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "No paneer biryani dish exists in Pune.",
+      "calculated_totals": [],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": "paneer biryani",
+        "dish_tokens": [
+          "paneer",
+          "biryani"
+        ],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [],
+        "quantity": 10
+      }
+    },
+    {
+      "intent_id": 6,
+      "city": "Bengaluru",
+      "cuisine_or_category": null,
+      "dietary_restrictions": [
+        "nonveg"
+      ],
+      "allergen_restrictions": [
+        "peanut"
+      ],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Unavailable",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "Spice House 7 is not present in the official catalogue.",
+      "calculated_totals": [],
+      "parsed_constraints": {
+        "restaurant_name": "Spice House 7",
+        "restaurant_missing": true,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "peanut"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 7,
+      "city": "Bengaluru",
+      "cuisine_or_category": "vegetarian dinner",
+      "dietary_restrictions": [
+        "veg",
+        "vegetarian"
+      ],
+      "allergen_restrictions": [
+        "dairy"
+      ],
+      "budget": 350,
+      "quantity": null,
+      "matching_restaurants": [
+        "R001",
+        "R007",
+        "R019",
+        "R025",
+        "R031",
+        "R037",
+        "R043",
+        "R049",
+        "R055",
+        "R061",
+        "R067",
+        "R073",
+        "R079",
+        "R085",
+        "R097",
+        "R103",
+        "R109",
+        "R115"
+      ],
+      "matching_dishes": [
+        "D0001",
+        "D0003",
+        "D0004",
+        "D0005",
+        "D0006",
+        "D0007",
+        "D0008",
+        "D0009",
+        "D0010",
+        "D0011",
+        "D0012",
+        "D0013",
+        "D0015",
+        "D0017",
+        "D0018",
+        "D0019",
+        "D0020",
+        "D0021",
+        "D0022",
+        "D0023",
+        "D0024",
+        "D0025",
+        "D0156",
+        "D0164",
+        "D0167",
+        "D0168",
+        "D0451",
+        "D0452",
+        "D0453",
+        "D0455",
+        "D0456",
+        "D0457",
+        "D0459",
+        "D0460",
+        "D0461",
+        "D0463",
+        "D0465",
+        "D0472",
+        "D0475",
+        "D0606",
+        "D0613",
+        "D0614",
+        "D0617",
+        "D0623",
+        "D0624",
+        "D0754",
+        "D0756",
+        "D0763",
+        "D0766",
+        "D0774",
+        "D0902",
+        "D0904",
+        "D0905",
+        "D0906",
+        "D0907",
+        "D0908",
+        "D0909",
+        "D0910",
+        "D0911",
+        "D0913",
+        "D0914",
+        "D0917",
+        "D0918",
+        "D0919",
+        "D0922",
+        "D0923",
+        "D1051",
+        "D1056",
+        "D1060",
+        "D1065",
+        "D1066",
+        "D1071",
+        "D1073",
+        "D1075",
+        "D1201",
+        "D1203",
+        "D1204",
+        "D1209",
+        "D1211",
+        "D1221",
+        "D1222",
+        "D1356",
+        "D1363",
+        "D1367",
+        "D1370",
+        "D1502",
+        "D1505",
+        "D1506",
+        "D1507",
+        "D1508",
+        "D1512",
+        "D1513",
+        "D1515",
+        "D1516",
+        "D1517",
+        "D1518",
+        "D1519",
+        "D1520",
+        "D1521",
+        "D1523",
+        "D1524",
+        "D1657",
+        "D1659",
+        "D1663",
+        "D1665",
+        "D1666",
+        "D1667",
+        "D1669",
+        "D1670",
+        "D1672",
+        "D1806",
+        "D1810",
+        "D1811",
+        "D1812",
+        "D1821",
+        "D1954",
+        "D1957",
+        "D1966",
+        "D1969",
+        "D1974",
+        "D2101",
+        "D2103",
+        "D2106",
+        "D2107",
+        "D2108",
+        "D2109",
+        "D2110",
+        "D2114",
+        "D2117",
+        "D2118",
+        "D2119",
+        "D2120",
+        "D2122",
+        "D2124",
+        "D2125",
+        "D2401",
+        "D2405",
+        "D2408",
+        "D2415",
+        "D2416",
+        "D2421",
+        "D2552",
+        "D2557",
+        "D2562",
+        "D2570",
+        "D2572",
+        "D2701",
+        "D2703",
+        "D2704",
+        "D2707",
+        "D2708",
+        "D2711",
+        "D2712",
+        "D2713",
+        "D2715",
+        "D2717",
+        "D2718",
+        "D2719",
+        "D2720",
+        "D2721",
+        "D2722",
+        "D2723",
+        "D2725",
+        "D2857",
+        "D2859",
+        "D2868",
+        "D2869",
+        "D2874",
+        "D2875"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0001",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0003",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0004",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0005",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0006",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0007",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0008",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0009",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0010",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0011",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0012",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0013",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0015",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0017",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0018",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0019",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0020",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0021",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0022",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0023",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0024",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0025",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0156",
+          "quantity": 1,
+          "total": 223
+        },
+        {
+          "dish_id": "D0164",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D0167",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D0168",
+          "quantity": 1,
+          "total": 223
+        },
+        {
+          "dish_id": "D0451",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0452",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0453",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0455",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0456",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0457",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0459",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0460",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0461",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0463",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0465",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0472",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0475",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0606",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0613",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0614",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0617",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0623",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0624",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0754",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D0756",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D0763",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D0766",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D0774",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D0902",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D0904",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D0905",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D0906",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D0907",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D0908",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D0909",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D0910",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D0911",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D0913",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D0914",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D0917",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D0918",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D0919",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D0922",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D0923",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D1051",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1056",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1060",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1065",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1066",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D1071",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1073",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1075",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1201",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1203",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1204",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D1209",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D1211",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D1221",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1222",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1356",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1363",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D1367",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D1370",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D1502",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1505",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1506",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D1507",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1508",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1512",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1513",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D1515",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1516",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1517",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1518",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1519",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1520",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1521",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D1523",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D1524",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1657",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1659",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1663",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1665",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1666",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1667",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1669",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1670",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1672",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1806",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1810",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1811",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1812",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1821",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1954",
+          "quantity": 1,
+          "total": 186
+        },
+        {
+          "dish_id": "D1957",
+          "quantity": 1,
+          "total": 186
+        },
+        {
+          "dish_id": "D1966",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D1969",
+          "quantity": 1,
+          "total": 223
+        },
+        {
+          "dish_id": "D1974",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D2101",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2103",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2106",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2107",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2108",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2109",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2110",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2114",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2117",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2118",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2119",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2120",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2122",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2124",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2125",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2401",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2405",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2408",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2415",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2416",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2421",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2552",
+          "quantity": 1,
+          "total": 186
+        },
+        {
+          "dish_id": "D2557",
+          "quantity": 1,
+          "total": 223
+        },
+        {
+          "dish_id": "D2562",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D2570",
+          "quantity": 1,
+          "total": 186
+        },
+        {
+          "dish_id": "D2572",
+          "quantity": 1,
+          "total": 223
+        },
+        {
+          "dish_id": "D2701",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2703",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D2704",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D2707",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2708",
+          "quantity": 1,
+          "total": 115
+        },
+        {
+          "dish_id": "D2711",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2712",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2713",
+          "quantity": 1,
+          "total": 115
+        },
+        {
+          "dish_id": "D2715",
+          "quantity": 1,
+          "total": 115
+        },
+        {
+          "dish_id": "D2717",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2718",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2719",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D2720",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2721",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2722",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2723",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2725",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2857",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2859",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2868",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2869",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2874",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2875",
+          "quantity": 1,
+          "total": 272
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": true,
+        "dessert": false,
+        "spicy": false,
+        "max_price": 350,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "dairy"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 8,
+      "city": "Mumbai",
+      "cuisine_or_category": "chicken biryani",
+      "dietary_restrictions": [
+        "nonveg"
+      ],
+      "allergen_restrictions": [],
+      "budget": null,
+      "quantity": 2,
+      "matching_restaurants": [
+        "R020",
+        "R044",
+        "R068",
+        "R116"
+      ],
+      "matching_dishes": [
+        "D0478",
+        "D0479",
+        "D0484",
+        "D0495",
+        "D0498",
+        "D0499",
+        "D1079",
+        "D1085",
+        "D1091",
+        "D1095",
+        "D1099",
+        "D1678",
+        "D1679",
+        "D1684",
+        "D1687",
+        "D1698",
+        "D1699",
+        "D2879",
+        "D2880",
+        "D2888",
+        "D2895",
+        "D2899",
+        "D2900"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0478",
+          "quantity": 2,
+          "total": 818
+        },
+        {
+          "dish_id": "D0479",
+          "quantity": 2,
+          "total": 682
+        },
+        {
+          "dish_id": "D0484",
+          "quantity": 2,
+          "total": 544
+        },
+        {
+          "dish_id": "D0495",
+          "quantity": 2,
+          "total": 682
+        },
+        {
+          "dish_id": "D0498",
+          "quantity": 2,
+          "total": 682
+        },
+        {
+          "dish_id": "D0499",
+          "quantity": 2,
+          "total": 682
+        },
+        {
+          "dish_id": "D1079",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D1085",
+          "quantity": 2,
+          "total": 456
+        },
+        {
+          "dish_id": "D1091",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D1095",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D1099",
+          "quantity": 2,
+          "total": 686
+        },
+        {
+          "dish_id": "D1678",
+          "quantity": 2,
+          "total": 462
+        },
+        {
+          "dish_id": "D1679",
+          "quantity": 2,
+          "total": 462
+        },
+        {
+          "dish_id": "D1684",
+          "quantity": 2,
+          "total": 462
+        },
+        {
+          "dish_id": "D1687",
+          "quantity": 2,
+          "total": 462
+        },
+        {
+          "dish_id": "D1698",
+          "quantity": 2,
+          "total": 368
+        },
+        {
+          "dish_id": "D1699",
+          "quantity": 2,
+          "total": 462
+        },
+        {
+          "dish_id": "D2879",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D2880",
+          "quantity": 2,
+          "total": 686
+        },
+        {
+          "dish_id": "D2888",
+          "quantity": 2,
+          "total": 456
+        },
+        {
+          "dish_id": "D2895",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D2899",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D2900",
+          "quantity": 2,
+          "total": 572
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": "chicken biryani",
+        "dish_tokens": [
+          "chicken",
+          "biryani"
+        ],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [],
+        "quantity": 2
+      }
+    },
+    {
+      "intent_id": 9,
+      "city": "Delhi",
+      "cuisine_or_category": "Jain food",
+      "dietary_restrictions": [
+        "jain",
+        "jain"
+      ],
+      "allergen_restrictions": [
+        "gluten"
+      ],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [
+        "R009",
+        "R033",
+        "R057",
+        "R063",
+        "R081",
+        "R087",
+        "R105",
+        "R111"
+      ],
+      "matching_dishes": [
+        "D0201",
+        "D0205",
+        "D0208",
+        "D0210",
+        "D0212",
+        "D0222",
+        "D0802",
+        "D0805",
+        "D0806",
+        "D0814",
+        "D0819",
+        "D0821",
+        "D1401",
+        "D1404",
+        "D1405",
+        "D1407",
+        "D1408",
+        "D1410",
+        "D1412",
+        "D1413",
+        "D1414",
+        "D1415",
+        "D1416",
+        "D1420",
+        "D1421",
+        "D1424",
+        "D1425",
+        "D1551",
+        "D1553",
+        "D1555",
+        "D1556",
+        "D1558",
+        "D1562",
+        "D1563",
+        "D1565",
+        "D1567",
+        "D1568",
+        "D1569",
+        "D1570",
+        "D1571",
+        "D1573",
+        "D1575",
+        "D2008",
+        "D2010",
+        "D2011",
+        "D2013",
+        "D2023",
+        "D2151",
+        "D2154",
+        "D2155",
+        "D2156",
+        "D2157",
+        "D2160",
+        "D2161",
+        "D2164",
+        "D2165",
+        "D2167",
+        "D2168",
+        "D2169",
+        "D2171",
+        "D2174",
+        "D2175",
+        "D2608",
+        "D2612",
+        "D2613",
+        "D2619",
+        "D2621",
+        "D2623",
+        "D2752",
+        "D2754",
+        "D2756",
+        "D2757",
+        "D2759",
+        "D2761",
+        "D2763",
+        "D2764",
+        "D2766",
+        "D2767",
+        "D2769",
+        "D2770",
+        "D2772",
+        "D2774"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0201",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0205",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D0208",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0210",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0212",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D0222",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D0802",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0805",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0806",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0814",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0819",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0821",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D1401",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1404",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1405",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1407",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1408",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1410",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1412",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1413",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1414",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1415",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1416",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1420",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1421",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1424",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1425",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1551",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D1553",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D1555",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D1556",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D1558",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D1562",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D1563",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D1565",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D1567",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D1568",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D1569",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D1570",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D1571",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D1573",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D1575",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D2008",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2010",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D2011",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D2013",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2023",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2151",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2154",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2155",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D2156",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D2157",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D2160",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2161",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2164",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2165",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2167",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2168",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2169",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2171",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D2174",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D2175",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2608",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2612",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2613",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2619",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2621",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D2623",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2752",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D2754",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2756",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D2757",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2759",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2761",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D2763",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2764",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2766",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2767",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2769",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2770",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2772",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2774",
+          "quantity": 1,
+          "total": 151
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": true,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "gluten"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 10,
+      "city": "Hyderabad",
+      "cuisine_or_category": "Chinese",
+      "dietary_restrictions": [
+        "veg"
+      ],
+      "allergen_restrictions": [
+        "soy"
+      ],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Unavailable",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "No open Chinese restaurant is available in Hyderabad.",
+      "calculated_totals": [],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": "Chinese",
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "soy"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 11,
+      "city": "Pune",
+      "cuisine_or_category": null,
+      "dietary_restrictions": [
+        "veg"
+      ],
+      "allergen_restrictions": [],
+      "budget": null,
+      "quantity": 2,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Clarification",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "No catalogue dish is requested; the official intent requires clarification.",
+      "calculated_totals": []
+    },
+    {
+      "intent_id": 12,
+      "city": "Chennai",
+      "cuisine_or_category": "egg fried rice",
+      "dietary_restrictions": [
+        "nonveg"
+      ],
+      "allergen_restrictions": [
+        "egg"
+      ],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Unavailable",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "Every open egg fried rice dish in Chennai contains egg.",
+      "calculated_totals": [],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": "egg fried rice",
+        "dish_tokens": [
+          "egg",
+          "fried",
+          "rice"
+        ],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "egg"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 13,
+      "city": "Bengaluru",
+      "cuisine_or_category": "dessert",
+      "dietary_restrictions": [
+        "veg"
+      ],
+      "allergen_restrictions": [
+        "tree_nut"
+      ],
+      "budget": 150,
+      "quantity": null,
+      "matching_restaurants": [
+        "R007",
+        "R031",
+        "R055",
+        "R079",
+        "R103"
+      ],
+      "matching_dishes": [
+        "D0153",
+        "D0155",
+        "D0162",
+        "D0164",
+        "D0167",
+        "D0169",
+        "D0173",
+        "D0175",
+        "D0753",
+        "D0754",
+        "D0756",
+        "D0757",
+        "D0760",
+        "D0766",
+        "D1351",
+        "D1354",
+        "D1356",
+        "D1359",
+        "D1360",
+        "D1363",
+        "D1364",
+        "D1366",
+        "D1367",
+        "D1371",
+        "D1372",
+        "D1374",
+        "D1375",
+        "D1959",
+        "D1962",
+        "D1963",
+        "D1964",
+        "D1966",
+        "D1974",
+        "D2561",
+        "D2562",
+        "D2565"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0153",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D0155",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D0162",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D0164",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D0167",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D0169",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D0173",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D0175",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D0753",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D0754",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D0756",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D0757",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D0760",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D0766",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D1351",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1354",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D1356",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1359",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D1360",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1363",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D1364",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1366",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1367",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D1371",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D1372",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1374",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1375",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D1959",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D1962",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D1963",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D1964",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D1966",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D1974",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D2561",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D2562",
+          "quantity": 1,
+          "total": 148
+        },
+        {
+          "dish_id": "D2565",
+          "quantity": 1,
+          "total": 148
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": true,
+        "spicy": false,
+        "max_price": 150,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "tree_nut"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 14,
+      "city": "Mumbai",
+      "cuisine_or_category": "vegetarian dinner",
+      "dietary_restrictions": [
+        "veg",
+        "vegetarian"
+      ],
+      "allergen_restrictions": [
+        "dairy"
+      ],
+      "budget": 350,
+      "quantity": null,
+      "matching_restaurants": [
+        "R002",
+        "R008",
+        "R014",
+        "R020",
+        "R038",
+        "R044",
+        "R050",
+        "R062",
+        "R068",
+        "R074",
+        "R086",
+        "R092",
+        "R098",
+        "R110",
+        "R116"
+      ],
+      "matching_dishes": [
+        "D0027",
+        "D0029",
+        "D0030",
+        "D0031",
+        "D0032",
+        "D0034",
+        "D0035",
+        "D0036",
+        "D0037",
+        "D0038",
+        "D0039",
+        "D0042",
+        "D0045",
+        "D0048",
+        "D0049",
+        "D0050",
+        "D0176",
+        "D0178",
+        "D0179",
+        "D0180",
+        "D0181",
+        "D0183",
+        "D0185",
+        "D0186",
+        "D0188",
+        "D0193",
+        "D0194",
+        "D0195",
+        "D0196",
+        "D0197",
+        "D0198",
+        "D0199",
+        "D0200",
+        "D0326",
+        "D0327",
+        "D0330",
+        "D0331",
+        "D0332",
+        "D0333",
+        "D0335",
+        "D0338",
+        "D0339",
+        "D0341",
+        "D0344",
+        "D0345",
+        "D0346",
+        "D0347",
+        "D0350",
+        "D0481",
+        "D0491",
+        "D0932",
+        "D0933",
+        "D0941",
+        "D0942",
+        "D0943",
+        "D0944",
+        "D0949",
+        "D1076",
+        "D1078",
+        "D1082",
+        "D1084",
+        "D1096",
+        "D1098",
+        "D1227",
+        "D1228",
+        "D1229",
+        "D1230",
+        "D1231",
+        "D1232",
+        "D1234",
+        "D1235",
+        "D1236",
+        "D1238",
+        "D1240",
+        "D1242",
+        "D1243",
+        "D1244",
+        "D1247",
+        "D1248",
+        "D1532",
+        "D1537",
+        "D1539",
+        "D1540",
+        "D1543",
+        "D1544",
+        "D1547",
+        "D1550",
+        "D1676",
+        "D1682",
+        "D1685",
+        "D1695",
+        "D1696",
+        "D1826",
+        "D1827",
+        "D1828",
+        "D1829",
+        "D1830",
+        "D1832",
+        "D1833",
+        "D1834",
+        "D1835",
+        "D1836",
+        "D1838",
+        "D1840",
+        "D1841",
+        "D1842",
+        "D1843",
+        "D1845",
+        "D1847",
+        "D1848",
+        "D1850",
+        "D2126",
+        "D2127",
+        "D2131",
+        "D2140",
+        "D2143",
+        "D2144",
+        "D2277",
+        "D2278",
+        "D2281",
+        "D2282",
+        "D2283",
+        "D2287",
+        "D2289",
+        "D2290",
+        "D2291",
+        "D2293",
+        "D2294",
+        "D2296",
+        "D2426",
+        "D2427",
+        "D2428",
+        "D2429",
+        "D2430",
+        "D2431",
+        "D2432",
+        "D2433",
+        "D2434",
+        "D2435",
+        "D2436",
+        "D2438",
+        "D2439",
+        "D2440",
+        "D2441",
+        "D2443",
+        "D2444",
+        "D2445",
+        "D2446",
+        "D2447",
+        "D2448",
+        "D2449",
+        "D2729",
+        "D2730",
+        "D2731",
+        "D2732",
+        "D2734",
+        "D2742",
+        "D2744",
+        "D2745",
+        "D2748",
+        "D2749",
+        "D2750",
+        "D2881",
+        "D2884",
+        "D2886",
+        "D2891"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0027",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0029",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0030",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0031",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0032",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0034",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0035",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0036",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0037",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0038",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0039",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0042",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0045",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0048",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0049",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0050",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0176",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D0178",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D0179",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D0180",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D0181",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D0183",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D0185",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D0186",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D0188",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D0193",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D0194",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D0195",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D0196",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D0197",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D0198",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D0199",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D0200",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D0326",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0327",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0330",
+          "quantity": 1,
+          "total": 327
+        },
+        {
+          "dish_id": "D0331",
+          "quantity": 1,
+          "total": 327
+        },
+        {
+          "dish_id": "D0332",
+          "quantity": 1,
+          "total": 327
+        },
+        {
+          "dish_id": "D0333",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0335",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0338",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0339",
+          "quantity": 1,
+          "total": 327
+        },
+        {
+          "dish_id": "D0341",
+          "quantity": 1,
+          "total": 218
+        },
+        {
+          "dish_id": "D0344",
+          "quantity": 1,
+          "total": 273
+        },
+        {
+          "dish_id": "D0345",
+          "quantity": 1,
+          "total": 327
+        },
+        {
+          "dish_id": "D0346",
+          "quantity": 1,
+          "total": 218
+        },
+        {
+          "dish_id": "D0347",
+          "quantity": 1,
+          "total": 218
+        },
+        {
+          "dish_id": "D0350",
+          "quantity": 1,
+          "total": 218
+        },
+        {
+          "dish_id": "D0481",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0491",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0932",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D0933",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D0941",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D0942",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D0943",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D0944",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D0949",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1076",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D1078",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1082",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1084",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1096",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1098",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1227",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1228",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1229",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D1230",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D1231",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1232",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1234",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1235",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1236",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1238",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1240",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1242",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1243",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1244",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1247",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D1248",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1532",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1537",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1539",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1540",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1543",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1544",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1547",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1550",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1676",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D1682",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D1685",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1695",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D1696",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1826",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1827",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1828",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1829",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1830",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1832",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1833",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1834",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1835",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1836",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1838",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1840",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1841",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1842",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1843",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1845",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1847",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1848",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1850",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2126",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2127",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2131",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2140",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2143",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2144",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2277",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2278",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2281",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2282",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D2283",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2287",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2289",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2290",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2291",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2293",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2294",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D2296",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2426",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2427",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2428",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2429",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2430",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2431",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2432",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D2433",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2434",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2435",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D2436",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2438",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D2439",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2440",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D2441",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2443",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D2444",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2445",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2446",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2447",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D2448",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2449",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D2729",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2730",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2731",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D2732",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D2734",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2742",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2744",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2745",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2748",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2749",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2750",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2881",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2884",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2886",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2891",
+          "quantity": 1,
+          "total": 228
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": true,
+        "dessert": false,
+        "spicy": false,
+        "max_price": 350,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "dairy"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 15,
+      "city": "Delhi",
+      "cuisine_or_category": "chicken biryani",
+      "dietary_restrictions": [
+        "nonveg"
+      ],
+      "allergen_restrictions": [],
+      "budget": null,
+      "quantity": 2,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Unavailable",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "No chicken biryani dish exists in Delhi.",
+      "calculated_totals": [],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": "chicken biryani",
+        "dish_tokens": [
+          "chicken",
+          "biryani"
+        ],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [],
+        "quantity": 2
+      }
+    },
+    {
+      "intent_id": 16,
+      "city": "Hyderabad",
+      "cuisine_or_category": "Jain food",
+      "dietary_restrictions": [
+        "jain",
+        "jain"
+      ],
+      "allergen_restrictions": [
+        "gluten"
+      ],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [
+        "R010",
+        "R034",
+        "R046",
+        "R058",
+        "R064",
+        "R070",
+        "R082",
+        "R094",
+        "R106",
+        "R118"
+      ],
+      "matching_dishes": [
+        "D0226",
+        "D0229",
+        "D0230",
+        "D0232",
+        "D0233",
+        "D0235",
+        "D0238",
+        "D0244",
+        "D0245",
+        "D0246",
+        "D0248",
+        "D0826",
+        "D0829",
+        "D0831",
+        "D0833",
+        "D0835",
+        "D0836",
+        "D0837",
+        "D0845",
+        "D0846",
+        "D0849",
+        "D1126",
+        "D1127",
+        "D1129",
+        "D1131",
+        "D1133",
+        "D1134",
+        "D1135",
+        "D1138",
+        "D1139",
+        "D1141",
+        "D1142",
+        "D1143",
+        "D1146",
+        "D1147",
+        "D1149",
+        "D1430",
+        "D1431",
+        "D1432",
+        "D1434",
+        "D1438",
+        "D1439",
+        "D1441",
+        "D1445",
+        "D1447",
+        "D1449",
+        "D1450",
+        "D1577",
+        "D1579",
+        "D1581",
+        "D1584",
+        "D1585",
+        "D1590",
+        "D1591",
+        "D1592",
+        "D1599",
+        "D1730",
+        "D1731",
+        "D1733",
+        "D1734",
+        "D1735",
+        "D1736",
+        "D1737",
+        "D1738",
+        "D1742",
+        "D1743",
+        "D1744",
+        "D1745",
+        "D1750",
+        "D2027",
+        "D2028",
+        "D2032",
+        "D2033",
+        "D2039",
+        "D2041",
+        "D2044",
+        "D2046",
+        "D2048",
+        "D2049",
+        "D2050",
+        "D2326",
+        "D2327",
+        "D2328",
+        "D2329",
+        "D2333",
+        "D2335",
+        "D2340",
+        "D2341",
+        "D2342",
+        "D2343",
+        "D2344",
+        "D2345",
+        "D2346",
+        "D2347",
+        "D2348",
+        "D2349",
+        "D2627",
+        "D2628",
+        "D2629",
+        "D2630",
+        "D2631",
+        "D2633",
+        "D2635",
+        "D2638",
+        "D2639",
+        "D2640",
+        "D2642",
+        "D2644",
+        "D2647",
+        "D2648",
+        "D2649",
+        "D2650",
+        "D2926",
+        "D2928",
+        "D2930",
+        "D2932",
+        "D2934",
+        "D2935",
+        "D2937",
+        "D2938",
+        "D2939",
+        "D2940",
+        "D2941",
+        "D2944",
+        "D2946",
+        "D2948",
+        "D2950"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0226",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0229",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D0230",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0232",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0233",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0235",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D0238",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0244",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D0245",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0246",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0248",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D0826",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0829",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0831",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0833",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0835",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0836",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0837",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0845",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0846",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0849",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D1126",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1127",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1129",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1131",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1133",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1134",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1135",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1138",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1139",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1141",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1142",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1143",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1146",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1147",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1149",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1430",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1431",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1432",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1434",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1438",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1439",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1441",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1445",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1447",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1449",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1450",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1577",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1579",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1581",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1584",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1585",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1590",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1591",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1592",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1599",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1730",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1731",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1733",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1734",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1735",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1736",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1737",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1738",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1742",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1743",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1744",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1745",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D1750",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D2027",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2028",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2032",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2033",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2039",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2041",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2044",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2046",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D2048",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2049",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2050",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2326",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2327",
+          "quantity": 1,
+          "total": 403
+        },
+        {
+          "dish_id": "D2328",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2329",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2333",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2335",
+          "quantity": 1,
+          "total": 403
+        },
+        {
+          "dish_id": "D2340",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2341",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2342",
+          "quantity": 1,
+          "total": 403
+        },
+        {
+          "dish_id": "D2343",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2344",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2345",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2346",
+          "quantity": 1,
+          "total": 403
+        },
+        {
+          "dish_id": "D2347",
+          "quantity": 1,
+          "total": 403
+        },
+        {
+          "dish_id": "D2348",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2349",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2627",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2628",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2629",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2630",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2631",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2633",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2635",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2638",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2639",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2640",
+          "quantity": 1,
+          "total": 403
+        },
+        {
+          "dish_id": "D2642",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2644",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2647",
+          "quantity": 1,
+          "total": 322
+        },
+        {
+          "dish_id": "D2648",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2649",
+          "quantity": 1,
+          "total": 483
+        },
+        {
+          "dish_id": "D2650",
+          "quantity": 1,
+          "total": 403
+        },
+        {
+          "dish_id": "D2926",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2928",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D2930",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D2932",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D2934",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2935",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D2937",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2938",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D2939",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D2940",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D2941",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D2944",
+          "quantity": 1,
+          "total": 405
+        },
+        {
+          "dish_id": "D2946",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D2948",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D2950",
+          "quantity": 1,
+          "total": 338
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": true,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "gluten"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 17,
+      "city": "Pune",
+      "cuisine_or_category": "Chinese",
+      "dietary_restrictions": [
+        "veg"
+      ],
+      "allergen_restrictions": [
+        "soy"
+      ],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Unavailable",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "Open Chinese dishes in Pune that match the diet contain soy.",
+      "calculated_totals": [],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": "Chinese",
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "soy"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 18,
+      "city": "Chennai",
+      "cuisine_or_category": null,
+      "dietary_restrictions": [
+        "veg"
+      ],
+      "allergen_restrictions": [],
+      "budget": null,
+      "quantity": 2,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Clarification",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "No catalogue dish is requested; the official intent requires clarification.",
+      "calculated_totals": []
+    },
+    {
+      "intent_id": 19,
+      "city": "Bengaluru",
+      "cuisine_or_category": "egg fried rice",
+      "dietary_restrictions": [
+        "nonveg"
+      ],
+      "allergen_restrictions": [
+        "egg"
+      ],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Unavailable",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "Every open egg fried rice dish in Bengaluru contains egg.",
+      "calculated_totals": [],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": "egg fried rice",
+        "dish_tokens": [
+          "egg",
+          "fried",
+          "rice"
+        ],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "egg"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 20,
+      "city": "Mumbai",
+      "cuisine_or_category": "dessert",
+      "dietary_restrictions": [
+        "veg"
+      ],
+      "allergen_restrictions": [
+        "tree_nut"
+      ],
+      "budget": 150,
+      "quantity": null,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Unavailable",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "No dessert is available in Mumbai, including none priced at or under \u20b9150.",
+      "calculated_totals": [],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": true,
+        "spicy": false,
+        "max_price": 150,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "tree_nut"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 21,
+      "city": "Delhi",
+      "cuisine_or_category": "vegetarian dinner",
+      "dietary_restrictions": [
+        "veg",
+        "vegetarian"
+      ],
+      "allergen_restrictions": [
+        "dairy"
+      ],
+      "budget": 350,
+      "quantity": null,
+      "matching_restaurants": [
+        "R003",
+        "R009",
+        "R021",
+        "R027",
+        "R033",
+        "R045",
+        "R051",
+        "R057",
+        "R063",
+        "R069",
+        "R075",
+        "R081",
+        "R087",
+        "R093",
+        "R105",
+        "R111"
+      ],
+      "matching_dishes": [
+        "D0051",
+        "D0055",
+        "D0057",
+        "D0058",
+        "D0060",
+        "D0062",
+        "D0063",
+        "D0067",
+        "D0070",
+        "D0071",
+        "D0073",
+        "D0074",
+        "D0075",
+        "D0201",
+        "D0202",
+        "D0208",
+        "D0219",
+        "D0220",
+        "D0225",
+        "D0501",
+        "D0502",
+        "D0505",
+        "D0506",
+        "D0507",
+        "D0508",
+        "D0509",
+        "D0512",
+        "D0513",
+        "D0515",
+        "D0517",
+        "D0518",
+        "D0520",
+        "D0521",
+        "D0523",
+        "D0524",
+        "D0525",
+        "D0651",
+        "D0652",
+        "D0653",
+        "D0655",
+        "D0656",
+        "D0657",
+        "D0658",
+        "D0660",
+        "D0661",
+        "D0662",
+        "D0668",
+        "D0670",
+        "D0675",
+        "D0804",
+        "D0805",
+        "D0811",
+        "D0819",
+        "D0821",
+        "D0823",
+        "D1101",
+        "D1102",
+        "D1103",
+        "D1105",
+        "D1106",
+        "D1107",
+        "D1111",
+        "D1112",
+        "D1113",
+        "D1114",
+        "D1115",
+        "D1116",
+        "D1118",
+        "D1120",
+        "D1123",
+        "D1124",
+        "D1125",
+        "D1251",
+        "D1254",
+        "D1255",
+        "D1258",
+        "D1264",
+        "D1265",
+        "D1267",
+        "D1269",
+        "D1270",
+        "D1271",
+        "D1272",
+        "D1273",
+        "D1275",
+        "D1404",
+        "D1405",
+        "D1407",
+        "D1408",
+        "D1410",
+        "D1413",
+        "D1414",
+        "D1416",
+        "D1420",
+        "D1424",
+        "D1425",
+        "D1565",
+        "D1568",
+        "D1569",
+        "D1570",
+        "D1701",
+        "D1703",
+        "D1704",
+        "D1707",
+        "D1709",
+        "D1710",
+        "D1711",
+        "D1713",
+        "D1714",
+        "D1716",
+        "D1717",
+        "D1718",
+        "D1720",
+        "D1721",
+        "D1722",
+        "D1723",
+        "D1725",
+        "D1852",
+        "D1857",
+        "D1861",
+        "D1865",
+        "D1866",
+        "D1867",
+        "D1873",
+        "D1875",
+        "D2001",
+        "D2008",
+        "D2013",
+        "D2155",
+        "D2160",
+        "D2161",
+        "D2165",
+        "D2175",
+        "D2303",
+        "D2304",
+        "D2306",
+        "D2307",
+        "D2309",
+        "D2310",
+        "D2311",
+        "D2312",
+        "D2315",
+        "D2316",
+        "D2317",
+        "D2319",
+        "D2320",
+        "D2321",
+        "D2322",
+        "D2323",
+        "D2607",
+        "D2608",
+        "D2609",
+        "D2614",
+        "D2619",
+        "D2623",
+        "D2754",
+        "D2763",
+        "D2767",
+        "D2769",
+        "D2774"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0051",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0055",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0057",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0058",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0060",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0062",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0063",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0067",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0070",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0071",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0073",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0074",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0075",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0201",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0202",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0208",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0219",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0220",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D0225",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D0501",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D0502",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D0505",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D0506",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D0507",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D0508",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D0509",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D0512",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D0513",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D0515",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D0517",
+          "quantity": 1,
+          "total": 115
+        },
+        {
+          "dish_id": "D0518",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D0520",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D0521",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D0523",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D0524",
+          "quantity": 1,
+          "total": 115
+        },
+        {
+          "dish_id": "D0525",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D0651",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0652",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0653",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0655",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0656",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0657",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0658",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0660",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0661",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0662",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0668",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0670",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0675",
+          "quantity": 1,
+          "total": 277
+        },
+        {
+          "dish_id": "D0804",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0805",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0811",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0819",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D0821",
+          "quantity": 1,
+          "total": 231
+        },
+        {
+          "dish_id": "D0823",
+          "quantity": 1,
+          "total": 184
+        },
+        {
+          "dish_id": "D1101",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D1102",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1103",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1105",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1106",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D1107",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1111",
+          "quantity": 1,
+          "total": 204
+        },
+        {
+          "dish_id": "D1112",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1113",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1114",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1115",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1116",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1118",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1120",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1123",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1124",
+          "quantity": 1,
+          "total": 136
+        },
+        {
+          "dish_id": "D1125",
+          "quantity": 1,
+          "total": 170
+        },
+        {
+          "dish_id": "D1251",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1254",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D1255",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1258",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1264",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1265",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D1267",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1269",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1270",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1271",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D1272",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1273",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D1275",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D1404",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1405",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1407",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1408",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1410",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1413",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1414",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1416",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1420",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1424",
+          "quantity": 1,
+          "total": 270
+        },
+        {
+          "dish_id": "D1425",
+          "quantity": 1,
+          "total": 338
+        },
+        {
+          "dish_id": "D1565",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D1568",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D1569",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D1570",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D1701",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1703",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1704",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1707",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1709",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D1710",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1711",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1713",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D1714",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1716",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1717",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1718",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1720",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D1721",
+          "quantity": 1,
+          "total": 171
+        },
+        {
+          "dish_id": "D1722",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1723",
+          "quantity": 1,
+          "total": 143
+        },
+        {
+          "dish_id": "D1725",
+          "quantity": 1,
+          "total": 114
+        },
+        {
+          "dish_id": "D1852",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1857",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1861",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1865",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1866",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1867",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1873",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1875",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2001",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2008",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2013",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2155",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D2160",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2161",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2165",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2175",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2303",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2304",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2306",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2307",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2309",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D2310",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2311",
+          "quantity": 1,
+          "total": 115
+        },
+        {
+          "dish_id": "D2312",
+          "quantity": 1,
+          "total": 115
+        },
+        {
+          "dish_id": "D2315",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2316",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2317",
+          "quantity": 1,
+          "total": 115
+        },
+        {
+          "dish_id": "D2319",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2320",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D2321",
+          "quantity": 1,
+          "total": 138
+        },
+        {
+          "dish_id": "D2322",
+          "quantity": 1,
+          "total": 115
+        },
+        {
+          "dish_id": "D2323",
+          "quantity": 1,
+          "total": 92
+        },
+        {
+          "dish_id": "D2607",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2608",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2609",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D2614",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D2619",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2623",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2754",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2763",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D2767",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2769",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D2774",
+          "quantity": 1,
+          "total": 151
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": true,
+        "dessert": false,
+        "spicy": false,
+        "max_price": 350,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "dairy"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 22,
+      "city": "Hyderabad",
+      "cuisine_or_category": "chicken biryani",
+      "dietary_restrictions": [
+        "nonveg"
+      ],
+      "allergen_restrictions": [],
+      "budget": null,
+      "quantity": 2,
+      "matching_restaurants": [
+        "R004",
+        "R028",
+        "R076",
+        "R100"
+      ],
+      "matching_dishes": [
+        "D0083",
+        "D0089",
+        "D0091",
+        "D0092",
+        "D0680",
+        "D0686",
+        "D0694",
+        "D0695",
+        "D0700",
+        "D1877",
+        "D1878",
+        "D1880",
+        "D1889",
+        "D1897",
+        "D1898",
+        "D1900",
+        "D2481",
+        "D2486",
+        "D2489",
+        "D2490"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0083",
+          "quantity": 2,
+          "total": 686
+        },
+        {
+          "dish_id": "D0089",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D0091",
+          "quantity": 2,
+          "total": 456
+        },
+        {
+          "dish_id": "D0092",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D0680",
+          "quantity": 2,
+          "total": 818
+        },
+        {
+          "dish_id": "D0686",
+          "quantity": 2,
+          "total": 544
+        },
+        {
+          "dish_id": "D0694",
+          "quantity": 2,
+          "total": 818
+        },
+        {
+          "dish_id": "D0695",
+          "quantity": 2,
+          "total": 544
+        },
+        {
+          "dish_id": "D0700",
+          "quantity": 2,
+          "total": 544
+        },
+        {
+          "dish_id": "D1877",
+          "quantity": 2,
+          "total": 686
+        },
+        {
+          "dish_id": "D1878",
+          "quantity": 2,
+          "total": 456
+        },
+        {
+          "dish_id": "D1880",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D1889",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D1897",
+          "quantity": 2,
+          "total": 456
+        },
+        {
+          "dish_id": "D1898",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D1900",
+          "quantity": 2,
+          "total": 572
+        },
+        {
+          "dish_id": "D2481",
+          "quantity": 2,
+          "total": 456
+        },
+        {
+          "dish_id": "D2486",
+          "quantity": 2,
+          "total": 456
+        },
+        {
+          "dish_id": "D2489",
+          "quantity": 2,
+          "total": 686
+        },
+        {
+          "dish_id": "D2490",
+          "quantity": 2,
+          "total": 456
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": "chicken biryani",
+        "dish_tokens": [
+          "chicken",
+          "biryani"
+        ],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [],
+        "quantity": 2
+      }
+    },
+    {
+      "intent_id": 23,
+      "city": "Pune",
+      "cuisine_or_category": "Jain food",
+      "dietary_restrictions": [
+        "jain",
+        "jain"
+      ],
+      "allergen_restrictions": [
+        "gluten"
+      ],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [
+        "R017",
+        "R023",
+        "R029",
+        "R041",
+        "R047",
+        "R071",
+        "R089",
+        "R095",
+        "R113",
+        "R119"
+      ],
+      "matching_dishes": [
+        "D0404",
+        "D0405",
+        "D0408",
+        "D0417",
+        "D0423",
+        "D0425",
+        "D0551",
+        "D0552",
+        "D0553",
+        "D0554",
+        "D0555",
+        "D0558",
+        "D0559",
+        "D0562",
+        "D0565",
+        "D0566",
+        "D0567",
+        "D0570",
+        "D0571",
+        "D0572",
+        "D0573",
+        "D0574",
+        "D0575",
+        "D0704",
+        "D0706",
+        "D0707",
+        "D0708",
+        "D0709",
+        "D0711",
+        "D0712",
+        "D0718",
+        "D0720",
+        "D0723",
+        "D1001",
+        "D1005",
+        "D1012",
+        "D1016",
+        "D1017",
+        "D1019",
+        "D1023",
+        "D1154",
+        "D1155",
+        "D1156",
+        "D1158",
+        "D1159",
+        "D1161",
+        "D1162",
+        "D1164",
+        "D1167",
+        "D1168",
+        "D1169",
+        "D1170",
+        "D1174",
+        "D1175",
+        "D1751",
+        "D1754",
+        "D1756",
+        "D1758",
+        "D1759",
+        "D1763",
+        "D1765",
+        "D1767",
+        "D1769",
+        "D1772",
+        "D1774",
+        "D2205",
+        "D2208",
+        "D2218",
+        "D2220",
+        "D2224",
+        "D2225",
+        "D2352",
+        "D2354",
+        "D2356",
+        "D2357",
+        "D2359",
+        "D2360",
+        "D2362",
+        "D2363",
+        "D2364",
+        "D2365",
+        "D2366",
+        "D2368",
+        "D2372",
+        "D2374",
+        "D2802",
+        "D2806",
+        "D2815",
+        "D2819",
+        "D2821",
+        "D2822",
+        "D2823",
+        "D2955",
+        "D2957",
+        "D2958",
+        "D2959",
+        "D2960",
+        "D2961",
+        "D2962",
+        "D2965",
+        "D2966",
+        "D2968",
+        "D2969",
+        "D2970",
+        "D2975"
+      ],
+      "catalogue_outcome": "Available",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": null,
+      "calculated_totals": [
+        {
+          "dish_id": "D0404",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0405",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0408",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0417",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0423",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0425",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0551",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D0552",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D0553",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D0554",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D0555",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D0558",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D0559",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D0562",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D0565",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D0566",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D0567",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D0570",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D0571",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D0572",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D0573",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D0574",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D0575",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D0704",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0706",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0707",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0708",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0709",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0711",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0712",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D0718",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D0720",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D0723",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D1001",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1005",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1012",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1016",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D1017",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D1019",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1023",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D1154",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D1155",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D1156",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1158",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1159",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D1161",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1162",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1164",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D1167",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D1168",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1169",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D1170",
+          "quantity": 1,
+          "total": 151
+        },
+        {
+          "dish_id": "D1174",
+          "quantity": 1,
+          "total": 126
+        },
+        {
+          "dish_id": "D1175",
+          "quantity": 1,
+          "total": 100
+        },
+        {
+          "dish_id": "D1751",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1754",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1756",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1758",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1759",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D1763",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1765",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1767",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1769",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D1772",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D1774",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2205",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2208",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2218",
+          "quantity": 1,
+          "total": 272
+        },
+        {
+          "dish_id": "D2220",
+          "quantity": 1,
+          "total": 341
+        },
+        {
+          "dish_id": "D2224",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D2225",
+          "quantity": 1,
+          "total": 409
+        },
+        {
+          "dish_id": "D2352",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D2354",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D2356",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D2357",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D2359",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D2360",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D2362",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D2363",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D2364",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D2365",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D2366",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D2368",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D2372",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D2374",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D2802",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D2806",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D2815",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2819",
+          "quantity": 1,
+          "total": 286
+        },
+        {
+          "dish_id": "D2821",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D2822",
+          "quantity": 1,
+          "total": 228
+        },
+        {
+          "dish_id": "D2823",
+          "quantity": 1,
+          "total": 343
+        },
+        {
+          "dish_id": "D2955",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D2957",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D2958",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D2959",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D2960",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D2961",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D2962",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D2965",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D2966",
+          "quantity": 1,
+          "total": 187
+        },
+        {
+          "dish_id": "D2968",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D2969",
+          "quantity": 1,
+          "total": 156
+        },
+        {
+          "dish_id": "D2970",
+          "quantity": 1,
+          "total": 124
+        },
+        {
+          "dish_id": "D2975",
+          "quantity": 1,
+          "total": 187
+        }
+      ],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": null,
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": true,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "gluten"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 24,
+      "city": "Chennai",
+      "cuisine_or_category": "Chinese",
+      "dietary_restrictions": [
+        "veg"
+      ],
+      "allergen_restrictions": [
+        "soy"
+      ],
+      "budget": null,
+      "quantity": null,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Unavailable",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "Open Chinese dishes in Chennai that match the diet contain soy.",
+      "calculated_totals": [],
+      "parsed_constraints": {
+        "restaurant_name": null,
+        "restaurant_missing": false,
+        "cuisine": "Chinese",
+        "dish_label": null,
+        "dish_tokens": [],
+        "jain_lunch": false,
+        "jain_food": false,
+        "vegetarian": false,
+        "dessert": false,
+        "spicy": false,
+        "max_price": null,
+        "max_prep_minutes": null,
+        "extra_allergens": [
+          "soy"
+        ],
+        "quantity": null
+      }
+    },
+    {
+      "intent_id": 25,
+      "city": "Bengaluru",
+      "cuisine_or_category": null,
+      "dietary_restrictions": [
+        "veg"
+      ],
+      "allergen_restrictions": [],
+      "budget": null,
+      "quantity": 2,
+      "matching_restaurants": [],
+      "matching_dishes": [],
+      "catalogue_outcome": "Clarification",
+      "retrieval_result": "PASS",
+      "failure_reason": null,
+      "unavailable_reason": "No catalogue dish is requested; the official intent requires clarification.",
+      "calculated_totals": []
+    }
+  ],
+  "retrieval_passed": 25,
+  "retrieval_failed": 0,
+  "unavailable_intents": [
+    {
+      "intent_id": 3,
+      "reason": "Every open prawn curry dish in Chennai contains shellfish."
+    },
+    {
+      "intent_id": 5,
+      "reason": "No paneer biryani dish exists in Pune."
+    },
+    {
+      "intent_id": 6,
+      "reason": "Spice House 7 is not present in the official catalogue."
+    },
+    {
+      "intent_id": 10,
+      "reason": "No open Chinese restaurant is available in Hyderabad."
+    },
+    {
+      "intent_id": 12,
+      "reason": "Every open egg fried rice dish in Chennai contains egg."
+    },
+    {
+      "intent_id": 15,
+      "reason": "No chicken biryani dish exists in Delhi."
+    },
+    {
+      "intent_id": 17,
+      "reason": "Open Chinese dishes in Pune that match the diet contain soy."
+    },
+    {
+      "intent_id": 19,
+      "reason": "Every open egg fried rice dish in Bengaluru contains egg."
+    },
+    {
+      "intent_id": 20,
+      "reason": "No dessert is available in Mumbai, including none priced at or under \u20b9150."
+    },
+    {
+      "intent_id": 24,
+      "reason": "Open Chinese dishes in Chennai that match the diet contain soy."
+    }
+  ],
+  "performance": {
+    "pre_optimization_full_25_ms": 11636.646,
+    "post_optimization_indexed_25_ms": 13.101,
+    "speedup_vs_pre_optimization": 888.21
+  },
+  "catalogue_validation_pass": true,
+  "notes": [
+    "Catalogue validation PASS is not application intent PASS.",
+    "Catalogue validation PASS is not live Sarvam evaluation PASS.",
+    "Unavailable catalogue combinations are successful retrieval results when correctly identified."
+  ]
+}

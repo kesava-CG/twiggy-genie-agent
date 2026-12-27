@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from fastapi import FastAPI
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.types import ASGIApp
@@ -15,6 +16,7 @@ from starlette.types import ASGIApp
 from backend.app.deps import get_db
 from backend.app.errors import CommerceError
 from backend.app.mcp_server.commerce import CommerceApiError, CommerceClient
+from backend.app.models import Cart, CartItem
 from backend.app.services.catalogue import (
     ResolvedDish,
     dish_belongs_to_restaurant,
@@ -111,6 +113,19 @@ class AgentGuardrails:
             if preview.get("server_reconfirmed") is not True:
                 return _BUDGET_REFUSAL
         return None
+
+    def cart_dish_ids(self, user_id: str) -> list[str]:
+        """Return dish identifiers currently owned by the signed-in user's cart."""
+        try:
+            with self._session() as session:
+                cart = session.scalar(select(Cart).where(Cart.user_id == user_id))
+                if cart is None:
+                    return []
+                return list(
+                    session.scalars(select(CartItem.dish_id).where(CartItem.cart_id == cart.id))
+                )
+        except (SQLAlchemyError, RuntimeError, StopIteration):
+            return []
 
     def _resolve(self, dish_id: str) -> ResolvedDish | None:
         try:

@@ -63,7 +63,7 @@ Milestones below use the implemented project sequence: M1 foundation, M2 commerc
 | Visible tool calls / readable tool-call trace | Same two sources | Not implemented. The Genie page shows user and assistant text only | No trace test | Same classification as streaming |
 | Live cart panel | Official brief, Architecture expected | Cart is a separate `/cart` page. Genie does not embed a live cart panel | Cart page is exercised in the restoration navigation test | Architecture-expected, not listed under Mandatory. Remaining for M9 if required |
 | Screens for register, login, profile, search, menu, cart, checkout, tracking and Genie | Project README Frontend section | Implemented | M8 frontend regression tests cover Genie INR and restoration; other pages lack dedicated UI tests | Broader frontend journey tests remain optional for M8 |
-| Voice input | README: "Voice input is not part of this frontend." Official brief lists voice as Bonus | Not implemented | None | Bonus, out of M8 |
+| Voice input | Official brief lists voice as Bonus. README documents Genie voice input and spoken replies | Implemented. The Genie page records browser audio, transcribes it with Saaras V4, sends the transcript through authenticated `/api/genie/chat`, and plays a Bulbul V4 Flash reply in English or Telugu | Completed automated tests: `frontend/src/voice.ui.test.tsx`, `frontend/src/voice/recorder.test.ts`, `frontend/src/voice/playback.test.ts`, `frontend/src/voice/language.test.ts`, `frontend/src/voice/wav.test.ts`, `tests/test_genie_voice.py`, `tests/test_genie_speech.py`, `tests/test_genie_language_tts.py` | Live hosted voice verification remains outstanding |
 
 ## Evaluation requirements
 
@@ -76,8 +76,24 @@ Milestones below use the implemented project sequence: M1 foundation, M2 commerc
 
 | Requirement | Source | Implementation | Test | Remaining work |
 | --- | --- | --- | --- | --- |
-| Deployment, README, ARCHITECTURE.md, code quality, tests | Official brief, Evaluation checklist, Engineering 10 points | README and tests exist. `ARCHITECTURE.md` is absent. Public deployment is not part of the current local app | Ruff and pytest | M9 |
+| Deployment, README, ARCHITECTURE.md, code quality, tests | Official brief, Evaluation checklist, Engineering 10 points | `README.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, and tests exist. Hosted deployment has not been verified | Ruff and pytest | M9 hosted verification remains outstanding |
 | README explains test token and MCP connection | Official brief, Required contract | Implemented | Manual README inspection | M9 refresh if routes change |
+
+## Voice Genie
+
+Voice Genie is implemented in the current application. Completed tests below are automated local checks. They do not prove a live hosted deployment.
+
+| Requirement | Implementation | Completed tests | Remaining work |
+| --- | --- | --- | --- |
+| Sarvam Saaras V4 speech-to-text | `backend/app/genie/speech.py` calls `saaras:v4`. `POST /api/genie/voice/transcribe` requires a bearer token | `tests/test_genie_speech.py`; `tests/test_genie_voice.py::test_valid_english_telugu_and_codemix_transcription` | Live hosted transcription verification |
+| Sarvam Bulbul V4 Flash text-to-speech | Speak and welcome routes call `bulbul:v4-flash` and stream `audio/mpeg` | `tests/test_genie_speech.py::test_successful_tts_selects_english_and_telugu_speakers`; `tests/test_genie_language_tts.py::test_speak_streams_owned_reply_once_and_keeps_chunk_order` | Live hosted synthesis verification |
+| English and Telugu | Turn language and reply speech use `en-IN` and `te-IN` | `tests/test_genie_language_tts.py`; `frontend/src/voice/language.test.ts`; `frontend/src/voice.ui.test.tsx` English and Telugu cases | Live hosted language verification |
+| Browser recording and playback | `frontend/src/voice/recorder.ts` and `frontend/src/voice/playback.ts`, used by the Genie page | `frontend/src/voice/recorder.test.ts`; `frontend/src/voice/playback.test.ts`; `frontend/src/voice.ui.test.tsx` | Live browser acceptance on a hosted origin |
+| Authenticated voice routes | Welcome, welcome audio, transcribe, and speak require a bearer token | `tests/test_genie_voice.py::test_voice_endpoints_require_authentication`; `tests/test_genie_welcome.py::test_welcome_requires_authentication` | Live hosted auth verification |
+| Transcript through existing chat | After transcription, the browser posts the transcript to authenticated `/api/genie/chat` with `Idempotency-Key` | `frontend/src/voice.ui.test.tsx` transcribe-chat-speak and idempotent retry cases | Live hosted end-to-end voice turn |
+| Existing Genie safeguards | Chat still uses the orchestrator, conversation ownership, idempotency, and confirmation. Speak reads only an owned conversation. Voice routes do not change cart or order state | `tests/test_genie_voice.py::test_speak_rejects_invalid_expired_and_cross_user_conversations`; `tests/test_genie_voice.py::test_voice_routes_do_not_change_confirmation_cart_or_order_state`; `frontend/src/voice.ui.test.tsx` English-yes confirmation case | Live hosted confirmation verification |
+| Smart Onboarding and guest welcome WAV | Signed-out `/` shows Smart Onboarding and plays `/guest-welcome.wav` from `frontend/public/guest-welcome.wav` | `frontend/src/onboarding.ui.test.tsx`; `tests/test_genie_welcome.py` | Live hosted onboarding verification |
+| Speech environment names | `.env.example` and `ENVIRONMENT.md` list `SARVAM_API_KEY`, `SARVAM_STT_MODEL`, `SARVAM_TTS_MODEL`, `SARVAM_STT_MODE`, `SARVAM_STT_LANGUAGE`, `SARVAM_SPEECH_TIMEOUT_SECONDS`, `GENIE_VOICE_MAX_AUDIO_BYTES`, and `GENIE_VOICE_MAX_SECONDS` with placeholders or defaults | `tests/test_genie_speech.py::test_speech_settings_defaults` | Hosted secret configuration remains an operator step |
 
 ## Good to have and bonus
 
@@ -86,4 +102,4 @@ Milestones below use the implemented project sequence: M1 foundation, M2 commerc
 | G1 streaming replies with a readable tool-call trace | Official brief, Good to have | Not implemented | None | Optional by the Good to have heading; also named in Architecture expected |
 | G2 preference memory | Official brief, Good to have | Not implemented | None | Optional |
 | G3 live order tracking in chat | Official brief, Good to have | Tracking page exists; chat does not push status | Commerce tracking tests | Optional |
-| Voice, Hinglish, group orders, time or weather suggestions | Official brief, Bonus | Group orders designed only | None | Bonus |
+| Voice, Hinglish, group orders, time or weather suggestions | Official brief, Bonus | Voice Genie is implemented for English and Telugu, including Smart Onboarding and the guest welcome WAV. Group orders remain designed only. Time or weather suggestions are not implemented | Completed automated tests are listed in the Voice Genie section above. Those tests are local and mocked or fixture-based. Live hosted verification remains outstanding | Live hosted voice verification remains outstanding. Group orders and time or weather suggestions remain bonus work |

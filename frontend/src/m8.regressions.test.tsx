@@ -7,10 +7,12 @@ import { App } from "./App";
 import { AuthProvider } from "./auth";
 import { formatRupees, normalizeInrText } from "./components/Feedback";
 import { clearToken, writeConversationId, writeToken } from "./session";
+import { resetWelcomeCache } from "./voice/welcome";
 
 const profile = {
   user_id: "user-1",
   email: "m8-frontend@example.com",
+  display_name: null,
   diet: "veg",
   allergens: [],
   city: "Bengaluru",
@@ -24,6 +26,17 @@ function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": "application/json" },
+  });
+}
+
+function welcomeResponse(): Response {
+  return jsonResponse({
+    greeting:
+      "Hello! Welcome back to Twiggy Genie. I'm your personal food-ordering assistant. What would you like to eat today?",
+    language_code: "en-IN",
+    speaker: "sanchita_en_companion",
+    content_type: "audio/wav",
+    audio_base64: "",
   });
 }
 
@@ -47,6 +60,7 @@ describe("INR formatting", () => {
     cleanup();
     vi.unstubAllGlobals();
     sessionStorage.clear();
+    resetWelcomeCache();
   });
 
   it("formats commerce amounts with the rupee sign", () => {
@@ -73,6 +87,9 @@ describe("INR formatting", () => {
         const path = String(input);
         if (path === "/api/profile") {
           return jsonResponse(profile);
+        }
+        if (path === "/api/genie/voice/welcome") {
+          return welcomeResponse();
         }
         if (path === "/api/genie/chat") {
           return jsonResponse({
@@ -112,6 +129,9 @@ describe("INR formatting", () => {
         const path = String(input);
         if (path === "/api/profile") {
           return jsonResponse(profile);
+        }
+        if (path === "/api/genie/voice/welcome") {
+          return welcomeResponse();
         }
         if (path === "/api/genie/chat") {
           return jsonResponse({
@@ -154,6 +174,7 @@ describe("Genie conversation restoration", () => {
     cleanup();
     vi.unstubAllGlobals();
     sessionStorage.clear();
+    resetWelcomeCache();
   });
 
   it("shows the previous transcript after leaving and returning to Genie", async () => {
@@ -167,6 +188,9 @@ describe("Genie conversation restoration", () => {
       const path = String(input);
       if (path === "/api/profile") {
         return jsonResponse(profile);
+      }
+      if (path === "/api/genie/voice/welcome") {
+        return welcomeResponse();
       }
       if (path === "/api/cart") {
         return jsonResponse({ restaurant_id: null, items: [], total: 0 });
@@ -243,6 +267,9 @@ describe("Genie conversation restoration", () => {
         if (path === "/api/profile") {
           return jsonResponse(profile);
         }
+        if (path === "/api/genie/voice/welcome") {
+          return welcomeResponse();
+        }
         if (path === "/api/genie/conversations/conversation-restore") {
           return jsonResponse({
             conversation_id: "conversation-restore",
@@ -259,8 +286,75 @@ describe("Genie conversation restoration", () => {
     renderApp("/genie");
     await screen.findByRole("heading", { name: "Genie" });
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
-    await screen.findByRole("heading", { name: "Sign in" });
+    await screen.findByRole("heading", { name: "Hi there! 👋" });
     expect(sessionStorage.getItem("twiggy.token")).toBeNull();
     expect(sessionStorage.getItem("twiggy.conversation")).toBeNull();
+  });
+
+  it("switches the spoken welcome when a different account signs in", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = String(input);
+      const headers = init?.headers;
+      const authorization =
+        headers instanceof Headers
+          ? headers.get("Authorization")
+          : headers && !Array.isArray(headers)
+            ? ((headers as Record<string, string>).Authorization ?? null)
+            : null;
+      if (path === "/api/health") {
+        return jsonResponse({ status: "ok" });
+      }
+      if (path === "/api/auth/login") {
+        const body = JSON.parse(String(init?.body ?? "{}")) as { email?: string };
+        return jsonResponse({
+          token: body.email === "rahul@example.com" ? "token-rahul" : "token-bhanu",
+        });
+      }
+      if (path === "/api/profile") {
+        const rahul = authorization === "Bearer token-rahul";
+        return jsonResponse({
+          user_id: rahul ? "user-rahul" : "user-bhanu",
+          email: rahul ? "rahul@example.com" : "bhanu@example.com",
+          display_name: rahul ? "Rahul" : "Bhanu",
+          diet: "nonveg",
+          allergens: [],
+          city: "Hyderabad",
+          budget: 5000,
+          address: "12 MG Road",
+          lat: 17.38,
+          lng: 78.48,
+        });
+      }
+      if (path === "/api/genie/voice/welcome") {
+        const name = authorization === "Bearer token-rahul" ? "Rahul" : "Bhanu";
+        return jsonResponse({
+          greeting: `Hello ${name}! Welcome back to Twiggy Genie. I'm your personal food-ordering assistant. What would you like to eat today?`,
+          language_code: "en-IN",
+          speaker: "sanchita_en_companion",
+          content_type: "audio/wav",
+          audio_base64: "",
+        });
+      }
+      if (path === "/api/cart" || path.startsWith("/api/restaurants")) {
+        return jsonResponse(path === "/api/cart" ? { restaurant_id: null, items: [], total: 0 } : []);
+      }
+      return jsonResponse({ detail: "not found" }, 404);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    writeToken("token-bhanu");
+
+    renderApp("/genie");
+    expect(await screen.findByText(/Hello Bhanu!/)).toBeTruthy();
+    expect(screen.queryByText(/Hello Rahul!/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await screen.findByRole("heading", { name: "Hi there! 👋" });
+    fireEvent.click(screen.getByRole("link", { name: "Sign In" }));
+    await screen.findByRole("heading", { name: "Sign in" });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "rahul@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    fireEvent.click(await screen.findByRole("link", { name: "Genie" }));
+    expect(await screen.findByText(/Hello Rahul!/)).toBeTruthy();
+    expect(screen.queryByText(/Hello Bhanu!/)).toBeNull();
   });
 });

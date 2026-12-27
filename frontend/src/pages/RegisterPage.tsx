@@ -10,6 +10,7 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [diet, setDiet] = useState<Diet>("veg");
   const [allergens, setAllergens] = useState<string[]>([]);
   const [city, setCity] = useState<(typeof CITIES)[number]>("Bengaluru");
@@ -21,7 +22,7 @@ export function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
 
   if (!loading && profile) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/genie" replace />;
   }
 
   function toggleAllergen(allergen: string) {
@@ -38,6 +39,7 @@ export function RegisterPage() {
       await signUp({
         email,
         password,
+        display_name: displayName.trim() === "" ? null : displayName.trim(),
         diet,
         allergens,
         city,
@@ -46,7 +48,7 @@ export function RegisterPage() {
         lat: lat === "" ? null : Number(lat),
         lng: lng === "" ? null : Number(lng),
       });
-      navigate("/");
+      navigate("/genie");
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
@@ -83,6 +85,16 @@ export function RegisterPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
+            />
+          </label>
+          <label>
+            Name
+            <input
+              type="text"
+              autoComplete="name"
+              maxLength={80}
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
             />
           </label>
           <label>

@@ -21,6 +21,7 @@ class GenieChatRequest(BaseModel):
 
     message: str = Field(min_length=1, max_length=4000)
     conversation_id: str | None = Field(default=None, pattern=CONVERSATION_ID_PATTERN)
+    language_code: Literal["en-IN", "te-IN"] | None = None
 
 
 class GenieMessageResponse(BaseModel):
